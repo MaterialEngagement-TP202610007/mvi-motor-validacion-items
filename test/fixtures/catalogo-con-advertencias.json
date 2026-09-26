@@ -1,0 +1,118 @@
+{
+  "version": "prueba-con-advertencias",
+  "marcadores": {
+    "V": ["ver", "mirar", "imagen", "ver"],
+    "A": ["escuchar", "oir", "sonido"],
+    "K": ["tocar", "hacer", "mover"]
+  },
+  "opcionesPorItem": 4,
+  "niveles": [
+    {
+      "nivel": 6,
+      "maxPalabrasEnunciado": 20,
+      "rangoLegibilidad": { "min": 60, "max": 90 },
+      "vocabulario": ["aprender", "clase", "tema", "ver", "escuchar", "hacer"]
+    },
+    {
+      "nivel": 7,
+      "maxPalabrasEnunciado": 25,
+      "rangoLegibilidad": { "min": 50, "max": 85 },
+      "vocabulario": ["aprender", "clase", "tema", "ver", "escuchar", "hacer", "estudiar"]
+    }
+  ],
+  "reglas": [
+    {
+      "id": "longitud-enunciado",
+      "descripcion": "prueba",
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": {}
+    },
+    {
+      "id": "legibilidad-nivel",
+      "descripcion": "prueba",
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": { "coeficientes": { "constante": 200, "silabas": 0.5, "frases": 1 } }
+    },
+    {
+      "id": "vocabulario-nivel",
+      "descripcion": "prueba",
+      "umbral": 0,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": { "palabrasFuncionales": ["el", "la", "de", "en", "y"] }
+    },
+    {
+      "id": "redaccion-positiva",
+      "descripcion": "prueba",
+      "umbral": 2,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": {
+        "negadores": ["no"],
+        "terminosNegativos": [
+          "ni", "nunca", "jamás", "tampoco", "nada", "nadie",
+          "ningún", "ninguno", "ninguna", "ningunos", "ningunas"
+        ],
+        "conectores": ["y", "e", "o", "u", "pero", "aunque", "porque", "si", "cuando", "mientras", "sino"]
+      }
+    },
+    {
+      "id": "longitud-opciones",
+      "descripcion": "prueba",
+      "umbral": 0.5,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": { "unidad": "palabras" }
+    },
+    {
+      "id": "homogeneidad-opciones",
+      "descripcion": "prueba",
+      "umbral": 1,
+      "severidad": "advertencia",
+      "fuente": "prueba",
+      "parametros": {
+        "determinantes": ["el", "la"],
+        "preposiciones": ["de", "en"],
+        "pronombres": ["yo"],
+        "sufijosInfinitivo": ["ar", "er", "ir"],
+        "sufijosGerundio": ["ando", "iendo"]
+      }
+    },
+    {
+      "id": "exclusividad-opciones",
+      "descripcion": "prueba",
+      "umbral": 0.6,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": { "medida": "solapamiento" }
+    },
+    {
+      "id": "independencia-banco",
+      "descripcion": "prueba",
+      "umbral": 0.8,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": { "medida": "jaccard" }
+    },
+    {
+      "id": "correspondencia-dimension",
+      "descripcion": "prueba",
+      "umbral": 1,
+      "severidad": "bloqueante",
+      "fuente": "prueba",
+      "parametros": {}
+    }
+  ],
+  "banco": [
+    {
+      "id": "distribucion-posicional",
+      "descripcion": "prueba",
+      "umbral": 0.5,
+      "severidad": "advertencia",
+      "fuente": "prueba",
+      "parametros": { "minimoItems": 10 }
+    }
+  ]
+}

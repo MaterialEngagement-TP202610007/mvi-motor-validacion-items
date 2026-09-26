@@ -1,0 +1,167 @@
+{
+  "version": "0.1.0",
+  "marcadores": {
+    "V": "PENDIENTE",
+    "A": "PENDIENTE",
+    "K": "PENDIENTE"
+  },
+  "opcionesPorItem": 4,
+  "niveles": [
+    {
+      "nivel": 6,
+      "maxPalabrasEnunciado": "PENDIENTE",
+      "rangoLegibilidad": { "min": "PENDIENTE", "max": "PENDIENTE" },
+      "vocabulario": "PENDIENTE"
+    },
+    {
+      "nivel": 7,
+      "maxPalabrasEnunciado": "PENDIENTE",
+      "rangoLegibilidad": { "min": "PENDIENTE", "max": "PENDIENTE" },
+      "vocabulario": "PENDIENTE"
+    }
+  ],
+  "reglas": [
+    {
+      "id": "longitud-enunciado",
+      "descripcion": "El enunciado no supera el maximo de palabras definido para su nivel.",
+      "severidad": "bloqueante",
+      "fuente": "Haladyna, Downing y Rodriguez (2002), pautas 13 y 16; Moreno, Martinez y Muniz (2015), directriz 5",
+      "parametros": {}
+    },
+    {
+      "id": "legibilidad-nivel",
+      "descripcion": "El indice de legibilidad del enunciado esta dentro del rango definido para su nivel.",
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1; formula de Fernandez Huerta (1959)",
+      "parametros": {
+        "coeficientes": {
+          "constante": "PENDIENTE",
+          "silabas": "PENDIENTE",
+          "frases": "PENDIENTE"
+        }
+      }
+    },
+    {
+      "id": "vocabulario-nivel",
+      "descripcion": "Toda palabra de contenido del enunciado y de las opciones pertenece al vocabulario permitido del nivel.",
+      "umbral": 0,
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1",
+      "parametros": {
+        "palabrasFuncionales": [
+          "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "al", "del",
+          "este", "esta", "esto", "estos", "estas", "ese", "esa", "eso", "esos", "esas",
+          "aquel", "aquella", "aquello", "aquellos", "aquellas",
+          "mi", "mis", "tu", "tus", "su", "sus",
+          "nuestro", "nuestra", "nuestros", "nuestras", "vuestro", "vuestra", "vuestros", "vuestras",
+          "mío", "mía", "míos", "mías", "tuyo", "tuya", "tuyos", "tuyas", "suyo", "suya", "suyos", "suyas",
+          "a", "ante", "bajo", "con", "contra", "de", "desde", "durante", "en", "entre", "hacia", "hasta",
+          "mediante", "para", "por", "según", "sin", "sobre", "tras",
+          "y", "e", "o", "u", "ni", "pero", "sino", "aunque", "porque", "pues", "que", "si", "como",
+          "cuando", "mientras",
+          "yo", "tú", "él", "ella", "ello", "nosotros", "nosotras", "vosotros", "vosotras", "ellos", "ellas",
+          "usted", "ustedes", "me", "te", "se", "nos", "os", "le", "les", "mí", "ti", "sí",
+          "conmigo", "contigo", "consigo",
+          "quien", "quienes", "cual", "cuales", "cuyo", "cuya", "cuyos", "cuyas",
+          "qué", "quién", "quiénes", "cuál", "cuáles",
+          "algo", "alguien", "nada", "nadie", "alguno", "alguna", "algunos", "algunas", "algún",
+          "ninguno", "ninguna", "ningún", "otro", "otra", "otros", "otras", "todo", "toda", "todos", "todas",
+          "cada", "cualquier", "cualquiera", "mucho", "mucha", "muchos", "muchas", "poco", "poca", "pocos",
+          "pocas", "varios", "varias", "ambos", "ambas", "demás"
+        ]
+      }
+    },
+    {
+      "id": "redaccion-positiva",
+      "descripcion": "El enunciado y las opciones estan redactados en forma positiva: la doble negacion bloquea y la negacion simple se advierte.",
+      "umbral": 2,
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pautas 17 y 27; Moreno et al. (2015), directrices 5 y 8",
+      "parametros": {
+        "negadores": ["no"],
+        "terminosNegativos": [
+          "ni", "nunca", "jamás", "tampoco", "nada", "nadie",
+          "ningún", "ninguno", "ninguna", "ningunos", "ningunas"
+        ],
+        "conectores": ["y", "e", "o", "u", "pero", "aunque", "porque", "si", "cuando", "mientras", "sino"]
+      }
+    },
+    {
+      "id": "longitud-opciones",
+      "descripcion": "Ninguna opcion se desvia de la longitud media mas alla del umbral y el numero de opciones coincide con el del catalogo.",
+      "umbral": "PENDIENTE",
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 24; Moreno et al. (2015), directriz 9, cuestiones 9.6 y 9.8",
+      "parametros": {
+        "unidad": "palabras"
+      }
+    },
+    {
+      "id": "homogeneidad-opciones",
+      "descripcion": "Las opciones comparten estructura gramatical segun su patron de inicio y su categoria sintactica aproximada.",
+      "umbral": "PENDIENTE",
+      "severidad": "advertencia",
+      "fuente": "Haladyna et al. (2002), pauta 23; Moreno et al. (2015), directriz 9, cuestion 9.4",
+      "parametros": {
+        "determinantes": [
+          "el", "la", "los", "las", "lo", "un", "una", "unos", "unas",
+          "este", "esta", "estos", "estas", "ese", "esa", "esos", "esas",
+          "aquel", "aquella", "aquellos", "aquellas",
+          "mi", "mis", "tu", "tus", "su", "sus",
+          "nuestro", "nuestra", "nuestros", "nuestras", "vuestro", "vuestra", "vuestros", "vuestras",
+          "algún", "alguna", "algunos", "algunas", "ningún", "ninguna",
+          "otro", "otra", "otros", "otras", "todo", "toda", "todos", "todas", "cada", "cualquier",
+          "mucho", "mucha", "muchos", "muchas", "poco", "poca", "pocos", "pocas",
+          "varios", "varias", "ambos", "ambas"
+        ],
+        "preposiciones": [
+          "a", "ante", "bajo", "con", "contra", "de", "desde", "durante", "en", "entre", "hacia", "hasta",
+          "mediante", "para", "por", "según", "sin", "sobre", "tras", "al", "del"
+        ],
+        "pronombres": [
+          "yo", "tú", "él", "ella", "ello", "nosotros", "nosotras", "vosotros", "vosotras", "ellos", "ellas",
+          "usted", "ustedes", "me", "te", "se", "nos", "os", "le", "les",
+          "esto", "eso", "aquello", "algo", "alguien", "nada", "nadie"
+        ],
+        "sufijosInfinitivo": ["ar", "er", "ir", "ír"],
+        "sufijosGerundio": ["ando", "iendo", "yendo"]
+      }
+    },
+    {
+      "id": "exclusividad-opciones",
+      "descripcion": "Ningun par de opciones supera el umbral de similitud.",
+      "umbral": "PENDIENTE",
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 22; Moreno et al. (2015), directriz 9, cuestion 9.2",
+      "parametros": { "medida": "solapamiento" }
+    },
+    {
+      "id": "independencia-banco",
+      "descripcion": "El enunciado no supera el umbral de similitud frente al banco ni frente a los demas items del lote.",
+      "umbral": "PENDIENTE",
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 4; Moreno et al. (2015), directriz 6, cuestion 6.1",
+      "parametros": { "medida": "jaccard" }
+    },
+    {
+      "id": "correspondencia-dimension",
+      "descripcion": "Cada opcion contiene marcadores lexicos de su dimension, al menos tantos como indica el umbral; en particular, ambas opciones de la dimension declarada.",
+      "umbral": 1,
+      "severidad": "bloqueante",
+      "fuente": "Haladyna et al. (2002), pauta 1; Moreno et al. (2015), directriz 4, cuestion 4.1",
+      "parametros": {}
+    }
+  ],
+  "banco": [
+    {
+      "id": "distribucion-posicional",
+      "descripcion": "Ninguna dimension supera el umbral de proporcion en ninguna posicion de las opciones, calculado sobre el banco completo.",
+      "umbral": "PENDIENTE",
+      "severidad": "advertencia",
+      "fuente": "Moreno, Martinez y Muniz (2015), directriz 9, cuestion 9.9",
+      "parametros": {
+        "minimoItems": "PENDIENTE"
+      }
+    }
+  ]
+}
