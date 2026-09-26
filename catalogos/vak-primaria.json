@@ -123,6 +123,7 @@
           "usted", "ustedes", "me", "te", "se", "nos", "os", "le", "les",
           "esto", "eso", "aquello", "algo", "alguien", "nada", "nadie"
         ],
+        "cliticos": ["me", "te", "se", "lo", "la", "le", "nos", "los", "las", "les"],
         "sufijosInfinitivo": ["ar", "er", "ir", "ír"],
         "sufijosGerundio": ["ando", "iendo", "yendo"]
       }

@@ -30,7 +30,7 @@ export const FUNDAMENTOS_LENGUA: readonly FundamentoLengua[] = [
   {
     tema: "listas-funcionales",
     descripcion:
-      "Listas cerradas del espanol: articulos, determinantes, preposiciones, conjunciones y pronombres, y sufijos de infinitivo y gerundio.",
+      "Listas cerradas del espanol: articulos, determinantes, preposiciones, conjunciones y pronombres, pronombres atonos que se anteponen o se unen al verbo, y sufijos de infinitivo y gerundio.",
     fuente: "PENDIENTE-FUENTE-LISTAS-FUNCIONALES",
     usadoEn: ["vocabulario-nivel", "homogeneidad-opciones", "exclusividad-opciones", "independencia-banco"],
   },

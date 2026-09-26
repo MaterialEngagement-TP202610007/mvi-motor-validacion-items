@@ -96,6 +96,7 @@ export interface ParametrosReglas {
     readonly determinantes: readonly string[];
     readonly preposiciones: readonly string[];
     readonly pronombres: readonly string[];
+    readonly cliticos: readonly string[];
     readonly sufijosInfinitivo: readonly string[];
     readonly sufijosGerundio: readonly string[];
   };

@@ -10,44 +10,93 @@ export type CategoriaInicio =
   | "infinitivo"
   | "otra";
 
-function terminaEn(token: string, sufijos: readonly string[]): boolean {
-  // La raiz debe tener al menos una letra: "ver" es infinitivo, "ir" no se detecta.
-  return sufijos.some((sufijo) => token.endsWith(sufijo) && token.length >= sufijo.length + 1);
+type ParametrosHomogeneidad = ParametrosReglas["homogeneidad-opciones"];
+
+// Maximo de encliticos encadenados que se separan de un verbo ("dandoselo").
+const MAXIMO_ENCLITICOS = 2;
+
+// La tilde que el enclitico anade al verbo ("haciendolo" con tilde) no forma parte
+// del sufijo: se quita solo para comparar terminaciones.
+const SIN_TILDE: Readonly<Record<string, string>> = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u" };
+
+function sinTilde(token: string): string {
+  return [...token].map((letra) => SIN_TILDE[letra] ?? letra).join("");
 }
 
-// Heuristica: clasifica cada opcion por su primera palabra. Las listas cerradas
-// tienen prioridad sobre los sufijos; "otra" agrupa verbos conjugados, sustantivos
-// y adjetivos, que sin analisis morfologico no se distinguen.
-export function categoriaDeInicio(
-  primera: string | undefined,
-  parametros: ParametrosReglas["homogeneidad-opciones"],
-): CategoriaInicio {
-  if (primera === undefined || !esAlfabetico(primera)) {
-    return "otra";
-  }
-  if (conjuntoNormalizado(parametros.determinantes).has(primera)) {
-    return "determinante";
-  }
-  if (conjuntoNormalizado(parametros.preposiciones).has(primera)) {
-    return "preposicion";
-  }
-  if (conjuntoNormalizado(parametros.pronombres).has(primera)) {
-    return "pronombre";
-  }
-  if (terminaEn(primera, parametros.sufijosGerundio)) {
+function terminaEn(token: string, sufijos: readonly string[]): boolean {
+  // La raiz debe tener al menos una letra: "ver" es infinitivo, "ir" no se detecta.
+  const base = sinTilde(token);
+  return sufijos.some((sufijo) => {
+    const terminacion = sinTilde(sufijo);
+    return base.endsWith(terminacion) && base.length >= terminacion.length + 1;
+  });
+}
+
+function formaNoPersonal(token: string, parametros: ParametrosHomogeneidad): "gerundio" | "infinitivo" | undefined {
+  if (terminaEn(token, parametros.sufijosGerundio)) {
     return "gerundio";
   }
-  if (terminaEn(primera, parametros.sufijosInfinitivo)) {
+  if (terminaEn(token, parametros.sufijosInfinitivo)) {
     return "infinitivo";
   }
-  return "otra";
+  return undefined;
+}
+
+// Un gerundio o infinitivo con pronombres encliticos ("practicandolo", "hacerlo")
+// se reconoce separando hasta dos cliticos del final y comprobando la raiz.
+function formaConEncliticos(
+  token: string,
+  parametros: ParametrosHomogeneidad,
+  restantes: number,
+): "gerundio" | "infinitivo" | undefined {
+  const directa = formaNoPersonal(token, parametros);
+  if (directa !== undefined || restantes === 0) {
+    return directa;
+  }
+  for (const clitico of parametros.cliticos) {
+    if (token.endsWith(clitico) && token.length > clitico.length) {
+      const forma = formaConEncliticos(token.slice(0, -clitico.length), parametros, restantes - 1);
+      if (forma !== undefined) {
+        return forma;
+      }
+    }
+  }
+  return undefined;
+}
+
+// Heuristica: clasifica cada opcion por su palabra inicial. Los cliticos
+// procliticos seguidos de otra palabra se saltan, porque la estructura la marca el
+// verbo ("Lo entenderia" y "Me quedaria" son la misma); lo, la, los y las se
+// tratan como cliticos aunque tambien puedan ser articulos. Despues, las listas
+// cerradas tienen prioridad sobre los sufijos; "otra" agrupa verbos conjugados,
+// sustantivos y adjetivos, que sin analisis morfologico no se distinguen.
+export function categoriaDeInicio(tokens: readonly string[], parametros: ParametrosHomogeneidad): CategoriaInicio {
+  const cliticos = conjuntoNormalizado(parametros.cliticos);
+  let posicion = 0;
+  while (posicion < tokens.length - 1 && cliticos.has(tokens[posicion] ?? "")) {
+    posicion++;
+  }
+  const inicial = tokens[posicion];
+  if (inicial === undefined || !esAlfabetico(inicial)) {
+    return "otra";
+  }
+  if (conjuntoNormalizado(parametros.determinantes).has(inicial)) {
+    return "determinante";
+  }
+  if (conjuntoNormalizado(parametros.preposiciones).has(inicial)) {
+    return "preposicion";
+  }
+  if (conjuntoNormalizado(parametros.pronombres).has(inicial)) {
+    return "pronombre";
+  }
+  return formaConEncliticos(inicial, parametros, MAXIMO_ENCLITICOS) ?? "otra";
 }
 
 export const homogeneidadOpciones: Regla = {
   id: "homogeneidad-opciones",
   medir(item, { catalogo }) {
     const configuracion = catalogo.reglas["homogeneidad-opciones"];
-    const categorias = item.opciones.map((opcion) => categoriaDeInicio(opcion.tokens[0], configuracion.parametros));
+    const categorias = item.opciones.map((opcion) => categoriaDeInicio(opcion.tokens, configuracion.parametros));
     const frecuencias = new Map<CategoriaInicio, number>();
     for (const categoria of categorias) {
       frecuencias.set(categoria, (frecuencias.get(categoria) ?? 0) + 1);

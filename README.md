@@ -63,6 +63,7 @@ Las decisiones de implementacion no llevan cita academica. Cada una tiene un reg
 - [ADR-0016](docs/adr/0016-comparacion-de-token.md) Comparacion de token en tiempo constante, de mejor esfuerzo
 - [ADR-0017](docs/adr/0017-apagado-ordenado.md) Apagado ordenado con plazo
 - [ADR-0018](docs/adr/0018-reglas-neutralizables.md) Avisos para reglas neutralizables desde el catalogo
+- [ADR-0019](docs/adr/0019-cliticos-en-homogeneidad.md) Cliticos en la clasificacion del inicio de las opciones (R6)
 
 ## Umbrales que el verificador no acota
 

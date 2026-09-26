@@ -707,9 +707,12 @@ function configurarHomogeneidad(
   }
   const categorias = ["determinantes", "preposiciones", "pronombres"] as const;
   const sufijos = ["sufijosInfinitivo", "sufijosGerundio"] as const;
-  const parametros = new Parametros(entrada, [...categorias, ...sufijos], analisis);
+  const parametros = new Parametros(entrada, [...categorias, "cliticos", ...sufijos], analisis);
   const [determinantes, preposiciones, pronombres] = categorias.map((nombre) => parametros.listaTextos(nombre));
   const [sufijosInfinitivo, sufijosGerundio] = sufijos.map((nombre) => parametros.listaTextos(nombre));
+  // Los cliticos coinciden a proposito con determinantes (lo, la, los, las) y
+  // pronombres (me, te, se...): no entran en la comprobacion de solapamientos.
+  const cliticos = parametros.listaTextos("cliticos");
 
   advertirSolapamientos(
     parametros,
@@ -724,6 +727,7 @@ function configurarHomogeneidad(
     determinantes === undefined ||
     preposiciones === undefined ||
     pronombres === undefined ||
+    cliticos === undefined ||
     sufijosInfinitivo === undefined ||
     sufijosGerundio === undefined
   ) {
@@ -732,7 +736,7 @@ function configurarHomogeneidad(
   return {
     ...datosComunes("homogeneidad-opciones", entrada.regla),
     umbral,
-    parametros: { determinantes, preposiciones, pronombres, sufijosInfinitivo, sufijosGerundio },
+    parametros: { determinantes, preposiciones, pronombres, cliticos, sufijosInfinitivo, sufijosGerundio },
   };
 }
 

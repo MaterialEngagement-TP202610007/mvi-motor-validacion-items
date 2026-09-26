@@ -76,6 +76,7 @@
         "determinantes": ["el", "la"],
         "preposiciones": ["de", "en"],
         "pronombres": ["yo"],
+        "cliticos": ["me", "te", "se", "lo", "la", "le", "nos", "los", "las", "les"],
         "sufijosInfinitivo": ["ar", "er", "ir"],
         "sufijosGerundio": ["ando", "iendo"]
       }
