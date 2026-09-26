@@ -1,2 +1,17 @@
 node_modules/
 dist/
+
+# Datos del instrumento: los conjuntos de evaluacion y sus resultados no se
+# versionan. El catalogo (catalogos/) y los fixtures de prueba si.
+datos/
+evaluacion/datos/
+evaluacion/resultados/
+positivos.json
+negativos-construidos.json
+negativos-reales.json
+lote-crudo.json
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.ods
