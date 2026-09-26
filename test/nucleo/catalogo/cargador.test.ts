@@ -92,10 +92,6 @@ describe("catalogo por defecto vak-primaria.json", () => {
         "niveles[0].rangoLegibilidad.min",
         "niveles[0].rangoLegibilidad.max",
         "niveles[0].vocabulario",
-        "niveles[1].maxPalabrasEnunciado",
-        "niveles[1].rangoLegibilidad.min",
-        "niveles[1].rangoLegibilidad.max",
-        "niveles[1].vocabulario",
         "reglas[1].parametros.coeficientes.constante",
         "reglas[1].parametros.coeficientes.silabas",
         "reglas[1].parametros.coeficientes.frases",
@@ -132,10 +128,11 @@ describe("catalogo por defecto vak-primaria.json", () => {
     assert.ok(resultado.valido);
   });
 
-  it("contiene solo los niveles 6 y 7 con cuatro opciones por item", () => {
+  it("contiene un solo nivel, el 6, con cuatro opciones por item", () => {
+    // Banco unico aplicado a 6to de primaria y 1ro de secundaria, calibrado al grado menor.
     assert.deepEqual(
       crudo.niveles.map((n: { nivel: number }) => n.nivel),
-      [6, 7],
+      [6],
     );
     assert.equal(crudo.opcionesPorItem, 4);
   });

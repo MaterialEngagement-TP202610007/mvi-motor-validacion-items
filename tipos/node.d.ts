@@ -20,6 +20,7 @@ declare var console: {
 declare var process: {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly execPath: string;
+  readonly argv: readonly string[];
   exit(codigo?: number): never;
   on(evento: "SIGTERM" | "SIGINT", manejador: () => void): void;
 };

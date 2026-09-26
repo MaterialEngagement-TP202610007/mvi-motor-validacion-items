@@ -12,12 +12,6 @@
       "maxPalabrasEnunciado": "PENDIENTE",
       "rangoLegibilidad": { "min": "PENDIENTE", "max": "PENDIENTE" },
       "vocabulario": "PENDIENTE"
-    },
-    {
-      "nivel": 7,
-      "maxPalabrasEnunciado": "PENDIENTE",
-      "rangoLegibilidad": { "min": "PENDIENTE", "max": "PENDIENTE" },
-      "vocabulario": "PENDIENTE"
     }
   ],
   "reglas": [

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mvi
+    runtime: node
+    plan: free
+    region: virginia
+    branch: master
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node dist/src/main.js
+    healthCheckPath: /salud
+    envVars:
+      - key: MVI_TOKEN
+        generateValue: true

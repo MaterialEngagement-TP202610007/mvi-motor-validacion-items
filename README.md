@@ -1,15 +1,246 @@
 # mvi
 
-Motor de validacion de items para cuestionarios de estilos de aprendizaje VAK (visual, auditivo, kinestesico) en espanol. Es un servicio HTTP que evalua cada item contra nueve reglas de construccion de items y una comprobacion del diseno del instrumento, y que analiza la distribucion posicional de las dimensiones en un banco completo.
+Motor de validacion de items para cuestionarios de estilos de aprendizaje VAK (visual, auditivo, kinestesico) en espanol. Es un servicio HTTP que evalua cada item contra nueve reglas de construccion de items y una comprobacion del diseno del instrumento, y que analiza la distribucion posicional de las dimensiones en un banco completo. Cualquier aplicacion puede consumirlo por HTTP, con independencia de su stack y de su generador de items.
 
 Los items no tienen respuesta correcta: cada opcion representa una preferencia y todas son igualmente validas. El motor no asume clave, distractores ni pistas.
 
-## Alcance y limitaciones
+## Alcance
 
 - Solo VAK en espanol. Las dimensiones V, A y K, las nueve reglas y el idioma estan fijados en el codigo; el servicio no sirve para otros modelos de estilos de aprendizaje ni para otros instrumentos de preferencia.
-- Es configurable en el catalogo: marcadores lexicos de cada dimension, umbrales y parametros de cada regla, niveles con su rango de legibilidad y su vocabulario, y numero de opciones por item.
-- El alcance calibrado son los niveles 6 (6to de primaria) y 7 (1ro de secundaria), los unicos grados donde se aplico el instrumento. Extenderlo a otros grados requiere derivar sus listas de vocabulario y sus rangos de legibilidad.
-- El motor no conoce quien genera los items: cualquier aplicacion puede consumirlo por HTTP.
+- Es configurable en el catalogo (`catalogos/vak-primaria.json`): marcadores lexicos de cada dimension, umbrales y parametros de cada regla, niveles con su rango de legibilidad y su vocabulario, y numero de opciones por item.
+- El alcance calibrado es un banco unico de items que se aplica tanto a 6to de primaria como a 1ro de secundaria. Como el mismo item llega a ambos grados, la legibilidad y el vocabulario se calibran al grado menor: el catalogo por defecto tiene un solo nivel, el 6, y todos los items se envian con `nivel: 6`.
+- El motor admite varios niveles, cada uno con su maximo de palabras, su rango de legibilidad y su vocabulario, aunque este catalogo use uno solo. Aplicarlo a bancos distintos por grado, o a otros grados, requiere derivar para cada nivel su vocabulario y su rango de legibilidad.
+
+## Instalacion y ejecucion
+
+Requisitos: Node 22 o posterior.
+
+```
+npm ci
+npm run build
+npm test
+```
+
+El catalogo por defecto conserva valores `PENDIENTE` y con el el servicio no arranca (ver "Pasos pendientes antes de desplegar"). Para probar en local se usa el catalogo de pruebas, cuyos valores son ficticios:
+
+```
+export MVI_TOKEN=token-local-de-prueba-0123456789abcdef
+MVI_CATALOGO=test/fixtures/catalogo-prueba.json PORT=3000 node dist/src/main.js
+```
+
+Para ver que reglas disparan sobre un archivo de items sin levantar el servidor:
+
+```
+npm run probar -- datos/items.json
+npm run probar -- datos/items.json --todas
+npm run probar -- datos/items.json --catalogo ruta/al/catalogo.json
+```
+
+El archivo es una lista de items o un objeto `{ "items": [...], "banco": [...] }`. Sin `--catalogo` usa el catalogo de pruebas. La carpeta `datos/` esta excluida del repositorio.
+
+### Variables de entorno
+
+- `MVI_TOKEN` (obligatoria): token compartido para los endpoints protegidos. Si falta o esta vacia, el servicio no arranca. Se avisa si tiene menos de 32 caracteres.
+- `PORT` (por defecto 3000): puerto de escucha. Render la define.
+- `MVI_CATALOGO` (por defecto `catalogos/vak-primaria.json`, resuelto respecto de la instalacion): ruta del catalogo activo. Una ruta relativa se resuelve desde el directorio de trabajo.
+- `MVI_LIMITE_CUERPO_BYTES` (por defecto 1048576): tamano maximo del cuerpo de una peticion.
+
+Si `PORT` o `MVI_LIMITE_CUERPO_BYTES` no son enteros validos, o el catalogo tiene errores, el servicio termina al arrancar con un mensaje que indica el campo que falla. Las advertencias del catalogo se muestran y no impiden arrancar.
+
+## Contrato de la API
+
+Los ejemplos de esta seccion son respuestas reales del servicio con el catalogo de pruebas (`test/fixtures/catalogo-prueba.json`), compactadas en formato.
+
+### Autenticacion
+
+Todos los endpoints salvo `GET /salud` exigen la cabecera `Authorization: Bearer <MVI_TOKEN>`. Sin ella, o con otro token, responden 401.
+
+### Errores
+
+Todo error tiene la forma `{ "error": { "codigo", "mensaje", "detalles"? } }`:
+
+- 400 `json-invalido`: cuerpo que no es JSON, JSON mal formado (con linea y columna), clave duplicada, UTF-8 invalido o cuerpo vacio.
+- 400 `entrada-invalida`: `detalles` lista cada campo que falla con su ruta, por ejemplo `items[0].opciones[2].dimension`.
+- 400 `catalogo-invalido`: el catalogo enviado en la peticion no supera la verificacion; `detalles` lleva los hallazgos.
+- 401 `no-autorizado`: token ausente o incorrecto.
+- 404 `ruta-desconocida` y 405 `metodo-no-permitido` (con cabecera `Allow`).
+- 413 `cuerpo-demasiado-grande`: supera `MVI_LIMITE_CUERPO_BYTES`, con o sin `Content-Length`.
+- 415 `tipo-de-contenido`: el cuerpo no se declara `application/json`.
+- 500 `error-interno`: sin detalles internos; `detalles.idPeticion` coincide con la cabecera `X-Id-Peticion` y con el registro del servidor.
+
+En la entrada de items, un campo desconocido no es un error: se ignora y se devuelve en `avisos` con su ruta, para que quien integra pueda enviar metadatos de su generador. En el catalogo, en cambio, un campo desconocido es un error, porque casi siempre es una errata que cambiaria la calibracion en silencio.
+
+```
+{ "error": { "codigo": "no-autorizado", "mensaje": "token ausente: se esperaba la cabecera Authorization: Bearer <token>" } }
+
+{ "error": { "codigo": "entrada-invalida", "mensaje": "la entrada no cumple el contrato",
+  "detalles": [ { "ruta": "items[0].dimensionDeclarada", "mensaje": "se esperaba \"V\", \"A\" o \"K\", se recibio el texto \"R\"" } ] } }
+```
+
+### GET /salud
+
+Sin autenticacion, para el monitoreo de la plataforma. Los conteos separan las nueve reglas con respaldo bibliografico de la comprobacion del instrumento y de la verificacion de banco.
+
+```
+curl -s http://localhost:3000/salud
+
+{ "estado": "ok", "versionCatalogo": "prueba",
+  "reglasActivas": { "reglas": 9, "comprobacionesInstrumento": 1, "verificacionesBanco": 1 },
+  "tiempoActivoSegundos": 1 }
+```
+
+### POST /validar
+
+Cuerpo:
+
+- `items`: lista no vacia de `{ id?, enunciado, opciones: [{ texto, dimension }], dimensionDeclarada, nivel }`, con `dimension` y `dimensionDeclarada` en V, A o K y `nivel` definido en el catalogo.
+- `banco` (opcional): lista de enunciados ya existentes.
+- `catalogo` (opcional): catalogo completo que se verifica y se usa en lugar del activo.
+
+Cada item se evalua contra las nueve reglas y la composicion. `independencia-banco` compara el enunciado con el banco y con los items anteriores del lote: de dos items casi identicos se rechaza el segundo, asi que el resultado depende del orden y el orden debe ser estable. Los resultados vuelven en el mismo orden que los items. Solo las violaciones bloqueantes hacen `aprobado: false`. `porRegla` trae siempre las diez claves.
+
+```
+curl -s -X POST http://localhost:3000/validar \
+  -H "Authorization: Bearer $MVI_TOKEN" -H "Content-Type: application/json" \
+  -d '{"items":[{"id":"q1","enunciado":"¿Como prefieres aprender un tema nuevo?","dimensionDeclarada":"V","nivel":6,"modelo":"generador-x","opciones":[{"texto":"Ver imagenes del tema","dimension":"V"},{"texto":"Mirar un video del tema","dimension":"V"},{"texto":"Escuchar una explicacion","dimension":"A"},{"texto":"Hacer un experimento","dimension":"K"}]}]}'
+
+{ "resultados": [ { "id": "q1", "indice": 0, "aprobado": false, "violaciones": [
+    { "reglaId": "vocabulario-nivel",
+      "mensaje": "11 palabra(s) fuera del vocabulario del nivel 6: \"como\", \"prefieres\", \"un\", \"nuevo\", \"imagenes\", \"del\", \"mirar\", \"video\", \"una\", \"explicacion\", \"experimento\"",
+      "valorMedido": 11, "umbral": 0, "severidad": "bloqueante" } ] } ],
+  "resumen": { "total": 1, "aprobados": 0, "rechazados": 1, "porRegla": {
+    "longitud-enunciado": { "bloqueantes": 0, "advertencias": 0 },
+    "legibilidad-nivel": { "bloqueantes": 0, "advertencias": 0 },
+    "vocabulario-nivel": { "bloqueantes": 1, "advertencias": 0 },
+    "redaccion-positiva": { "bloqueantes": 0, "advertencias": 0 },
+    "longitud-opciones": { "bloqueantes": 0, "advertencias": 0 },
+    "homogeneidad-opciones": { "bloqueantes": 0, "advertencias": 0 },
+    "exclusividad-opciones": { "bloqueantes": 0, "advertencias": 0 },
+    "independencia-banco": { "bloqueantes": 0, "advertencias": 0 },
+    "correspondencia-dimension": { "bloqueantes": 0, "advertencias": 0 },
+    "composicion-dimensiones": { "bloqueantes": 0, "advertencias": 0 } } },
+  "avisos": [ { "ruta": "items[0].modelo", "mensaje": "campo desconocido, se ignora" } ],
+  "versionCatalogo": "prueba" }
+```
+
+Cada violacion lleva `valorMedido` y `umbral`. Las reglas comparan contra el umbral el mismo valor redondeado que reportan (4 decimales; 2 en `legibilidad-nivel`), asi que el redondeo decide de que lado cae un valor que queda en el borde.
+
+### GET /reglas
+
+Describe el catalogo activo para auditar cada rechazo: `version`, `opcionesPorItem`, `marcadores`, `niveles` (con los valores concretos de maximo de palabras, rango de legibilidad y vocabulario), `reglas` (nueve reglas y la composicion, con `id`, `descripcion`, `umbral`, `severidad`, `fuente`, `parametros` y `origen`), `banco` y `fundamentosLengua`. En `longitud-enunciado` y `legibilidad-nivel`, `umbral` indica que el limite viene de cada nivel. Extracto:
+
+```
+curl -s http://localhost:3000/reglas -H "Authorization: Bearer $MVI_TOKEN"
+
+{ "version": "prueba", "opcionesPorItem": 4, ...,
+  "reglas": [
+    { "id": "longitud-enunciado", "umbral": "maxPalabrasEnunciado de cada nivel", "severidad": "bloqueante", "origen": "literatura", ... },
+    { "id": "exclusividad-opciones", "umbral": 0.6, "severidad": "bloqueante", "parametros": { "medida": "solapamiento" }, "origen": "literatura", ... },
+    { "id": "composicion-dimensiones", "severidad": "bloqueante",
+      "fuente": "Diseno del instrumento; no deriva de la literatura de construccion de items", "origen": "instrumento", ... } ],
+  "fundamentosLengua": [ { "tema": "silabeo", "fuente": "PENDIENTE-FUENTE-SILABEO", "usadoEn": ["legibilidad-nivel"], ... }, ... ] }
+```
+
+### POST /catalogo/verificar
+
+El cuerpo es un catalogo. Se hace el analisis estatico sin evaluar ningun item y la respuesta es siempre 200 con `{ valido, hallazgos }`; solo un cuerpo que no es JSON da 400. `valido` es falso si hay algun hallazgo de severidad `error`. Ejemplo con un umbral inalcanzable en `exclusividad-opciones` y `homogeneidad-opciones` como advertencia:
+
+```
+curl -s -X POST http://localhost:3000/catalogo/verificar \
+  -H "Authorization: Bearer $MVI_TOKEN" -H "Content-Type: application/json" \
+  --data @ruta/al/catalogo.json
+
+{ "valido": false, "hallazgos": [
+    { "tipo": "regla-no-bloqueante", "ruta": "reglas[5].severidad", "severidad": "advertencia",
+      "detalle": "\"homogeneidad-opciones\" tiene severidad advertencia: se evalua pero no puede rechazar items" },
+    { "tipo": "regla-inalcanzable", "ruta": "reglas[6].umbral", "severidad": "error",
+      "detalle": "la similitud nunca supera 1; un umbral de 1.5 no puede dispararse" } ] }
+```
+
+### POST /banco/verificar
+
+Analiza la distribucion posicional de cada dimension sobre un banco completo. Cuerpo: `{ items, catalogo? }`, donde cada item solo necesita `dimensionDeclarada` y `opciones[].dimension`; los demas campos son opcionales. Los items con otro numero de opciones que el del catalogo se excluyen y se reportan en `excluidos`.
+
+La respuesta incluye la matriz de conteos y proporciones por posicion, las alertas (proporcion mayor que el umbral) y el valor esperado bajo orden aleatorio. Con la dimension declarada en `n - 2` de las `n` opciones y cada una de las otras dos en una, la probabilidad de que la dimension X caiga en una posicion dada es `p(X)(n - 2)/n + (1 - p(X))/n`, donde `p(X)` es la proporcion de items que declaran X. Con declaraciones equilibradas (p = 1/3) vale 1/3 para cualquier `n`. `esperado` se calcula con la proporcion real de declaraciones del banco y `referencia` da el 1/3. Si hay menos items analizados que `minimoItems`, la matriz se entrega sin alertas y `suficiente` es falso.
+
+Ejemplo con 12 items en los que K siempre queda en la ultima posicion (matriz en extracto):
+
+```
+{ "total": 12, "analizados": 12, "excluidos": [], "suficiente": true, "minimoItems": 10, "umbral": 0.5,
+  "declaraciones": { "V": 0.3333, "A": 0.3333, "K": 0.3333 },
+  "esperado": { "V": 0.3333, "A": 0.3333, "K": 0.3333 }, "referencia": 0.3333,
+  "matriz": [ { "posicion": 1, "V": { "conteo": 4, "proporcion": 0.3333 }, "A": { "conteo": 4, "proporcion": 0.3333 }, "K": { "conteo": 4, "proporcion": 0.3333 } },
+              ...,
+              { "posicion": 4, "V": { "conteo": 0, "proporcion": 0 }, "A": { "conteo": 0, "proporcion": 0 }, "K": { "conteo": 12, "proporcion": 1 } } ],
+  "alertas": [
+    { "dimension": "V", "posicion": 2, "proporcion": 0.6667, "esperado": 0.3333, "umbral": 0.5, "severidad": "advertencia" },
+    { "dimension": "A", "posicion": 3, "proporcion": 0.6667, "esperado": 0.3333, "umbral": 0.5, "severidad": "advertencia" },
+    { "dimension": "K", "posicion": 4, "proporcion": 1, "esperado": 0.3333, "umbral": 0.5, "severidad": "advertencia" } ],
+  "mensaje": "3 alerta(s) de distribucion posicional sobre 12 items",
+  "avisos": [], "versionCatalogo": "prueba" }
+```
+
+## Calibracion del catalogo
+
+El catalogo por defecto tiene 16 valores `PENDIENTE`. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+
+- `marcadores.V`, `marcadores.A`, `marcadores.K`
+- `niveles[0].maxPalabrasEnunciado`, `niveles[0].rangoLegibilidad.min`, `niveles[0].rangoLegibilidad.max`, `niveles[0].vocabulario`
+- `reglas[1].parametros.coeficientes.constante`, `.silabas`, `.frases` (formula de legibilidad)
+- `reglas[4].umbral` a `reglas[7].umbral` (longitud, homogeneidad y exclusividad de opciones, independencia del banco)
+- `banco[0].umbral`, `banco[0].parametros.minimoItems`
+
+Flujo de trabajo:
+
+1. Editar el catalogo.
+2. Comprobarlo con `POST /catalogo/verificar`, o arrancando el servicio con `MVI_CATALOGO` apuntando a el.
+3. Probarlo sin redesplegar enviandolo como `catalogo` en `POST /validar` o `POST /banco/verificar`, o con `npm run probar -- <items> --catalogo <ruta>`.
+4. Fijar los umbrales con el barrido de la evaluacion (fase F8).
+5. Cambiar `version`, que aparece en todas las respuestas, y commitear el catalogo.
+
+El verificador rechaza ids ausentes, desconocidos, duplicados o faltantes, parametros ausentes o mal formados, umbrales fuera de rango, umbrales inalcanzables (derivados analiticamente para cada regla), rangos contradictorios, dimensiones sin marcadores, marcadores repetidos entre dimensiones y niveles incompletos o duplicados. Avisa sin rechazar marcadores duplicados en una dimension, marcadores que son palabras funcionales, vocabulario repetido, palabras presentes en dos listas de una misma regla, y reglas neutralizables.
+
+### Umbrales que el verificador no acota
+
+- `regla-no-bloqueante`: una regla con severidad advertencia se evalua pero no puede rechazar items. El catalogo por defecto produce este aviso para `homogeneidad-opciones`, que es advertencia por ser heuristica.
+- `umbral-permisivo`: el umbral de `vocabulario-nivel` es mayor que 0 o el de `redaccion-positiva` es mayor que 2, los valores que fija la definicion de cada regla.
+
+Para `longitud-enunciado` (`maxPalabrasEnunciado` de cada nivel) y para el limite inferior de `legibilidad-nivel` (`rangoLegibilidad.min`) no existe una cota que se pueda derivar de la definicion de la regla, y el servicio no impone ninguna. Un valor extremo, como un maximo de 100000 palabras, deja la regla sin efecto sin generar aviso. Estos valores son calibracion del autor del catalogo y quedan visibles en la seccion `niveles` de `GET /reglas`.
+
+## Despliegue
+
+`render.yaml` define el servicio para Render (plan gratuito, runtime Node, sin Dockerfile):
+
+- Build: `npm ci --include=dev && npm run build`. `--include=dev` asegura que se instale `typescript` aunque el build corra con `NODE_ENV=production`.
+- Arranque: `node dist/src/main.js`, sin `npm` de por medio, para que SIGTERM llegue al proceso y el apagado ordenado deje terminar las peticiones en curso (plazo de 10 segundos).
+- Comprobacion de salud: `/salud`.
+- Version de Node: la de `.node-version`.
+- `MVI_TOKEN` lo genera Render (`generateValue`); se consulta en el panel del servicio y se copia a la aplicacion que consume el motor. Ningun secreto vive en el repositorio.
+
+Para crear el servicio: en Render, New > Blueprint, elegir este repositorio y confirmar `render.yaml`.
+
+Condiciones del plan gratuito:
+
+- Sistema de archivos efimero: el servicio no escribe archivos y el catalogo viaja en el repositorio, asi que no le afecta.
+- Suspension por inactividad: tras un periodo sin trafico el servicio se detiene; la primera peticion posterior espera a que la plataforma lo reactive. El arranque del servicio en si es de milisegundos y no depende de estado previo. La aplicacion que lo consume debe usar un tiempo de espera amplio para esa primera peticion.
+
+## Pasos pendientes antes de desplegar
+
+1. Calibrar los 16 valores `PENDIENTE` del catalogo (ver "Calibracion del catalogo"). Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
+2. Fijar los umbrales de `longitud-opciones`, `homogeneidad-opciones`, `exclusividad-opciones`, `independencia-banco` y de la verificacion de banco con el barrido de umbrales de la evaluacion (fase F8), sobre el conjunto etiquetado.
+
+Las fuentes marcadas `PENDIENTE-FUENTE-...` (ver "Hechos de la lengua") son documentacion y no impiden desplegar.
+
+## Limitaciones conocidas
+
+- `legibilidad-nivel` mide solo el enunciado. Es una decision de alcance, no una omision: sobre opciones de tres o cuatro palabras la formula da valores inestables.
+- `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera.
+- `redaccion-positiva` distingue la concordancia negativa ("no hago nada", una sola negacion) de la doble negacion por clausula, y cuenta como doble un enunciado negado junto a una opcion negada. No detecta prefijos negativos ("imposible", "desconocer"), la litote ("no dejo de") ni la negacion con "sin".
+- `homogeneidad-opciones` es heuristica: clasifica cada opcion por su palabra inicial (determinante, preposicion, pronombre, gerundio, infinitivo u otra), saltando los pronombres atonos antepuestos y separando los unidos a gerundio o infinitivo. "Otra" agrupa verbos conjugados, sustantivos y adjetivos, que sin analisis morfologico no se distinguen. Lo, la, los y las al inicio se leen como pronombres, aunque puedan ser articulos. Por eso su severidad es advertencia.
+- `independencia-banco` detecta duplicacion lexica, no tematica. Compara las palabras de los enunciados, asi que dos items pueden describir la misma situacion con vocabulario distinto y pasar la regla. En el banco aprobado hay escenarios repetidos que R8 no marca porque su redaccion difiere; la repeticion tematica debe revisarse por otros medios. Ademas, su resultado dentro de un lote depende del orden de los items.
+- `exclusividad-opciones` e `independencia-banco` comparan conjuntos de palabras sin lematizar: "ver" y "viendo" son palabras distintas.
+- El contador de silabas sigue el silabeo ortografico, no la pronunciacion: "reunir" cuenta dos silabas aunque muchos hablantes pronuncien tres.
+- Las abreviaturas con punto ("etc.") cuentan como fin de frase en la formula de legibilidad.
 
 ## Justificacion de las decisiones
 
@@ -38,7 +269,7 @@ El motor afirma como funciona el espanol en cuatro puntos. Cada uno lleva su fue
 
 - Silabeo por nucleos vocalicos (usado por `legibilidad-nivel`): PENDIENTE-FUENTE-SILABEO
 - Indice de legibilidad (usado por `legibilidad-nivel`): formula de Fernandez Huerta (1959)
-- Listas cerradas de palabras funcionales y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): PENDIENTE-FUENTE-LISTAS-FUNCIONALES
+- Listas cerradas de palabras funcionales, pronombres atonos y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): PENDIENTE-FUENTE-LISTAS-FUNCIONALES
 - Concordancia negativa (usada por `redaccion-positiva`): PENDIENTE-FUENTE-CONCORDANCIA-NEGATIVA
 
 ### Decisiones de implementacion: justificacion tecnica
@@ -64,15 +295,7 @@ Las decisiones de implementacion no llevan cita academica. Cada una tiene un reg
 - [ADR-0017](docs/adr/0017-apagado-ordenado.md) Apagado ordenado con plazo
 - [ADR-0018](docs/adr/0018-reglas-neutralizables.md) Avisos para reglas neutralizables desde el catalogo
 - [ADR-0019](docs/adr/0019-cliticos-en-homogeneidad.md) Cliticos en la clasificacion del inicio de las opciones (R6)
-
-## Umbrales que el verificador no acota
-
-El verificador rechaza los umbrales fuera de rango o inalcanzables y avisa, sin rechazar el catalogo, dos situaciones que dejan una regla sin efecto:
-
-- `regla-no-bloqueante`: una regla con severidad advertencia se evalua pero no puede rechazar items. El catalogo por defecto produce este aviso para `homogeneidad-opciones`, que es advertencia por ser heuristica.
-- `umbral-permisivo`: el umbral de `vocabulario-nivel` es mayor que 0 o el de `redaccion-positiva` es mayor que 2, los valores que fija la definicion de cada regla.
-
-Para `longitud-enunciado` (`maxPalabrasEnunciado` de cada nivel) y para el limite inferior de `legibilidad-nivel` (`rangoLegibilidad.min`) no existe una cota que se pueda derivar de la definicion de la regla, y el servicio no impone ninguna. Un valor extremo, como un maximo de 100000 palabras, deja la regla sin efecto sin generar aviso. Estos valores son calibracion del autor del catalogo y quedan visibles en la seccion `niveles` de `GET /reglas` para auditarlos.
+- [ADR-0020](docs/adr/0020-despliegue-en-render.md) Despliegue en Render sin estado y arranque directo con node
 
 ## Dependencias
 
