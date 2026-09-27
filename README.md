@@ -4,6 +4,8 @@ Motor de validacion de items para cuestionarios de estilos de aprendizaje VAK (v
 
 Los items no tienen respuesta correcta: cada opcion representa una preferencia y todas son igualmente validas. El motor no asume clave, distractores ni pistas.
 
+Para empezar a usarlo o integrarlo sin conocer el repositorio: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md).
+
 ## Alcance
 
 - Solo VAK en espanol. Las dimensiones V, A y K, las nueve reglas y el idioma estan fijados en el codigo; el servicio no sirve para otros modelos de estilos de aprendizaje ni para otros instrumentos de preferencia.
