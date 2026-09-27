@@ -269,10 +269,10 @@ El motor afirma como funciona el espanol en cuatro puntos. Cada uno lleva su fue
 
 - Silabeo por nucleos vocalicos (usado por `legibilidad-nivel`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
 - Indice de legibilidad (usado por `legibilidad-nivel`): formula de Fernandez Huerta (1959)
-- Listas cerradas de palabras funcionales, pronombres atonos y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
-- Concordancia negativa (usada por `redaccion-positiva`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
+- Listas cerradas de palabras funcionales, pronombres atonos y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa
+- Concordancia negativa (usada por `redaccion-positiva`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa
 
-La Ortografia de la lengua espanola (2010) respalda las reglas de silabeo (diptongos, triptongos e hiatos), la clasificacion de las palabras funcionales y el fenomeno de la concordancia negativa del espanol.
+La Ortografia de la lengua espanola (2010) respalda las reglas de silabeo (diptongos, triptongos e hiatos). La Nueva gramatica de la lengua espanola (2009) respalda la clasificacion de las palabras funcionales y el fenomeno de la concordancia negativa del espanol.
 
 ### Advertencias sobre la formula de legibilidad
 

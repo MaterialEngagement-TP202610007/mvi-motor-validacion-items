@@ -12,6 +12,9 @@ export interface FundamentoLengua {
 export const FUENTE_ORTOGRAFIA =
   "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa";
 
+export const FUENTE_GRAMATICA =
+  "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa";
+
 export const FUNDAMENTOS_LENGUA: readonly FundamentoLengua[] = [
   {
     tema: "silabeo",
@@ -30,14 +33,14 @@ export const FUNDAMENTOS_LENGUA: readonly FundamentoLengua[] = [
     tema: "listas-funcionales",
     descripcion:
       "Listas cerradas del espanol: articulos, determinantes, preposiciones, conjunciones y pronombres, pronombres atonos que se anteponen o se unen al verbo, y sufijos de infinitivo y gerundio.",
-    fuente: FUENTE_ORTOGRAFIA,
+    fuente: FUENTE_GRAMATICA,
     usadoEn: ["vocabulario-nivel", "homogeneidad-opciones", "exclusividad-opciones", "independencia-banco"],
   },
   {
     tema: "concordancia-negativa",
     descripcion:
       "Un termino negativo posterior a una negacion dentro de la misma clausula concuerda con ella y no forma doble negacion.",
-    fuente: FUENTE_ORTOGRAFIA,
+    fuente: FUENTE_GRAMATICA,
     usadoEn: ["redaccion-positiva"],
   },
 ];

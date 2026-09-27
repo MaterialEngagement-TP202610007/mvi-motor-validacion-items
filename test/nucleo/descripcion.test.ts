@@ -42,8 +42,8 @@ describe("describirReglas", () => {
       [
         ["silabeo", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
         ["legibilidad", "formula de Fernandez Huerta (1959)"],
-        ["listas-funcionales", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
-        ["concordancia-negativa", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
+        ["listas-funcionales", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa"],
+        ["concordancia-negativa", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa"],
       ],
     );
   });

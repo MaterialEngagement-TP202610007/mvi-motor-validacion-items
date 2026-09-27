@@ -4,7 +4,7 @@ Estado: aceptada. Fase: F4.
 
 ## Contexto
 
-R4 rechaza la doble negacion y advierte la simple. En espanol, "no hago nada" es una sola negacion aunque tenga dos palabras negativas. El comportamiento de la lengua en que se apoya la regla tiene como fuente Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa.
+R4 rechaza la doble negacion y advierte la simple. En espanol, "no hago nada" es una sola negacion aunque tenga dos palabras negativas. El comportamiento de la lengua en que se apoya la regla tiene como fuente Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2009). Nueva gramatica de la lengua espanola. Madrid: Espasa.
 
 ## Decision
 
