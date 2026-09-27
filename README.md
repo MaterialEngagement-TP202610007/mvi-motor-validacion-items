@@ -182,9 +182,10 @@ Ejemplo con 12 items en los que K siempre queda en la ultima posicion (matriz en
 
 ## Calibracion del catalogo
 
-El catalogo por defecto tiene 16 valores `PENDIENTE`. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+Los marcadores de V, A y K se derivaron empiricamente del banco de items aprobados con un criterio de dominancia y un filtro semantico; el procedimiento, las exclusiones y el resultado de R9 sobre los aprobados estan en [docs/metodo/derivacion-de-marcadores.md](docs/metodo/derivacion-de-marcadores.md).
 
-- `marcadores.V`, `marcadores.A`, `marcadores.K`
+El catalogo por defecto tiene 13 valores `PENDIENTE`. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+
 - `niveles[0].maxPalabrasEnunciado`, `niveles[0].rangoLegibilidad.min`, `niveles[0].rangoLegibilidad.max`, `niveles[0].vocabulario`
 - `reglas[1].parametros.coeficientes.constante`, `.silabas`, `.frases` (formula de legibilidad)
 - `reglas[4].umbral` a `reglas[7].umbral` (longitud, homogeneidad y exclusividad de opciones, independencia del banco)
@@ -226,7 +227,7 @@ Condiciones del plan gratuito:
 
 ## Pasos pendientes antes de desplegar
 
-1. Calibrar los 16 valores `PENDIENTE` del catalogo (ver "Calibracion del catalogo"). Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
+1. Calibrar los 13 valores `PENDIENTE` del catalogo (ver "Calibracion del catalogo"). Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
 2. Fijar los umbrales de `longitud-opciones`, `homogeneidad-opciones`, `exclusividad-opciones`, `independencia-banco` y de la verificacion de banco con el barrido de umbrales de la evaluacion (fase F8), sobre el conjunto etiquetado.
 
 Las fuentes marcadas `PENDIENTE-FUENTE-...` (ver "Hechos de la lengua") son documentacion y no impiden desplegar.

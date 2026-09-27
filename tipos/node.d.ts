@@ -136,6 +136,8 @@ declare module "node:child_process" {
 declare module "node:fs" {
   export function readFileSync(ruta: string, codificacion: "utf8"): string;
   export function readdirSync(ruta: string, opciones: { readonly recursive: true }): string[];
+  export function writeFileSync(ruta: string, datos: string): void;
+  export function existsSync(ruta: string): boolean;
 }
 
 declare module "node:url" {

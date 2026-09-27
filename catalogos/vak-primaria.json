@@ -1,9 +1,30 @@
 {
   "version": "0.1.0",
   "marcadores": {
-    "V": "PENDIENTE",
-    "A": "PENDIENTE",
-    "K": "PENDIENTE"
+    "V": [
+      "carteles", "colores", "colorido", "cuadro", "diagrama", "diagramas", "diseño", "diseños",
+      "esquema", "esquemas", "flechas", "fotografías", "gráficos", "imágenes", "infografía",
+      "infografías", "llamativos", "luces", "mapa", "mapas", "observando", "observar", "observara",
+      "observo", "panel", "pizarra", "pizarras", "tablas", "videos", "vistazo",
+      "visual", "visuales", "visualizar", "visualmente"
+    ],
+    "A": [
+      "alta", "audio", "conversamos", "converso", "debate", "debates", "debatiendo", "debatimos",
+      "debatir", "diálogo", "diálogos", "entonaciones", "entonación", "entrevista", "entrevistas",
+      "escuchamos", "escuchando", "escuchar", "escuchas", "escucho", "grabaciones", "grabamos",
+      "grabando", "grabar", "grabo", "grupal", "hablando", "hablar", "hablas", "narración", "narrada",
+      "narramos", "narrando", "narrara", "narre", "narro", "podcast", "podcasts", "relato", "relatos",
+      "sonidos", "suene", "suenen", "voces", "voz"
+    ],
+    "K": [
+      "arcilla", "arena", "armarlo", "armaría", "bloques", "construir", "construyendo", "construyo",
+      "cuerpo", "directamente", "ejercicio", "ejercicios", "encajan", "encajarlos", "experimentando",
+      "experimentar", "experimentas", "experimento", "físicamente", "gestos", "herramientas",
+      "manipulando", "manipular", "manipularlo", "manipularlos", "manos", "maqueta", "maquetas",
+      "mover", "moverme", "moverte", "moviendo", "moviéndolos", "muevo", "piezas", "plastilina",
+      "probando", "probar", "práctica", "prácticas", "práctico", "prácticos", "recreando", "recrear",
+      "textura", "texturas"
+    ]
   },
   "opcionesPorItem": 4,
   "niveles": [
