@@ -1,0 +1,98 @@
+[
+  {
+    "id": "s1",
+    "enunciado": "¿Como prefieres estudiar el tema nuevo de ciencias?",
+    "dimensionDeclarada": "V",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Ver un esquema grande del tema nuevo", "dimension": "V" },
+      { "texto": "Mirar una imagen clara del proceso", "dimension": "V" },
+      { "texto": "Escuchar la explicacion del docente", "dimension": "A" },
+      { "texto": "Tocar los materiales del laboratorio", "dimension": "K" }
+    ]
+  },
+  {
+    "id": "s2",
+    "enunciado": "¿Como prefieres repasar un capitulo largo del libro?",
+    "dimensionDeclarada": "A",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Escuchar un audio corto del capitulo entero", "dimension": "A" },
+      { "texto": "Grabar mi resumen con mi voz", "dimension": "A" },
+      { "texto": "Mirar un mapa del capitulo", "dimension": "V" },
+      { "texto": "Armar una maqueta sencilla del tema", "dimension": "K" }
+    ]
+  },
+  {
+    "id": "s3",
+    "enunciado": "¿Que haces cuando aprendes el uso de una herramienta?",
+    "dimensionDeclarada": "K",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Tocar cada pieza nueva de la herramienta", "dimension": "K" },
+      { "texto": "Mover las partes con mis manos", "dimension": "K" },
+      { "texto": "Ver un video corto del uso", "dimension": "V" },
+      { "texto": "Oir la descripcion del docente", "dimension": "A" }
+    ]
+  },
+  {
+    "id": "s4",
+    "enunciado": "¿Como organizas el material para un examen final?",
+    "dimensionDeclarada": "V",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Ver mis esquemas de colores vivos", "dimension": "V" },
+      { "texto": "Mirar imagenes de cada unidad", "dimension": "V" },
+      { "texto": "Escuchar mis notas grabadas", "dimension": "A" },
+      { "texto": "Construir tarjetas con las manos", "dimension": "K" }
+    ]
+  },
+  {
+    "id": "s5",
+    "enunciado": "¿Como recuerdas mejor un poema de la clase?",
+    "dimensionDeclarada": "A",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Escuchar el sonido suave de cada verso", "dimension": "A" },
+      { "texto": "Oir el poema en voz alta", "dimension": "A" },
+      { "texto": "Ver el poema escrito", "dimension": "V" },
+      { "texto": "Mover el cuerpo con el ritmo", "dimension": "K" }
+    ]
+  },
+  {
+    "id": "s6",
+    "enunciado": "¿Como entiendes el funcionamiento de un motor electrico?",
+    "dimensionDeclarada": "K",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Armar el motor pequeño pieza por pieza", "dimension": "K" },
+      { "texto": "Tocar el motor real", "dimension": "K" },
+      { "texto": "Ver un diagrama del motor", "dimension": "V" },
+      { "texto": "Escuchar al tecnico del taller", "dimension": "A" }
+    ]
+  },
+  {
+    "id": "s7",
+    "enunciado": "¿Como aprendes un baile para el festival escolar?",
+    "dimensionDeclarada": "K",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Mover los pies con cada paso del baile", "dimension": "K" },
+      { "texto": "Armar la secuencia con mis compañeros", "dimension": "K" },
+      { "texto": "Mirar un video del baile", "dimension": "V" },
+      { "texto": "Escuchar la musica del baile", "dimension": "A" }
+    ]
+  },
+  {
+    "id": "s8",
+    "enunciado": "¿Como te preparas para una exposicion en el aula?",
+    "dimensionDeclarada": "V",
+    "nivel": 6,
+    "opciones": [
+      { "texto": "Ver un diagrama claro de mis ideas principales", "dimension": "V" },
+      { "texto": "Mirar mis apuntes con colores", "dimension": "V" },
+      { "texto": "Grabar mi voz mientras practico", "dimension": "A" },
+      { "texto": "Tocar los objetos que voy a mostrar", "dimension": "K" }
+    ]
+  }
+]

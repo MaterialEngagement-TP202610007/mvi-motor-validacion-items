@@ -25,6 +25,10 @@ declare var process: {
   on(evento: "SIGTERM" | "SIGINT", manejador: () => void): void;
 };
 
+declare var performance: {
+  now(): number;
+};
+
 declare class TextEncoder {
   encode(texto: string): Uint8Array;
 }
@@ -138,6 +142,7 @@ declare module "node:fs" {
   export function readdirSync(ruta: string, opciones: { readonly recursive: true }): string[];
   export function writeFileSync(ruta: string, datos: string): void;
   export function existsSync(ruta: string): boolean;
+  export function mkdirSync(ruta: string, opciones: { readonly recursive: true }): void;
 }
 
 declare module "node:url" {

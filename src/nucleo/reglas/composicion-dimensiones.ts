@@ -32,6 +32,7 @@ export const composicionDimensiones: Regla = {
     if (item.opciones.length !== n) {
       return {
         dispara: false,
+        evaluada: false,
         valorMedido,
         umbral,
         severidad: COMPOSICION.severidad,

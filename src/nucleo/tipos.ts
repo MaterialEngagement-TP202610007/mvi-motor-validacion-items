@@ -84,7 +84,7 @@ type SinParametros = Readonly<Record<string, never>>;
 
 export interface ParametrosReglas {
   readonly "longitud-enunciado": SinParametros;
-  readonly "legibilidad-nivel": { readonly coeficientes: CoeficientesLegibilidad };
+  readonly "legibilidad-nivel": { readonly coeficientes: CoeficientesLegibilidad; readonly minimoPalabras: number };
   readonly "vocabulario-nivel": { readonly palabrasFuncionales: readonly string[] };
   readonly "redaccion-positiva": {
     readonly negadores: readonly string[];

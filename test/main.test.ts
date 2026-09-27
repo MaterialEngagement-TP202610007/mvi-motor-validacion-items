@@ -67,11 +67,22 @@ describe("arranque del servicio", () => {
     assert.match(proceso.errores(), /MVI_TOKEN no esta definida/);
   });
 
-  it("falla con el catalogo por defecto listando cada valor PENDIENTE", async () => {
-    const proceso = arrancar({ MVI_TOKEN: TOKEN });
+  it("falla con un catalogo con valores PENDIENTE listando cada uno", async () => {
+    const proceso = arrancar({ MVI_TOKEN: TOKEN, MVI_CATALOGO: "test/fixtures/catalogo-pendiente.json" });
     assert.equal(await proceso.terminado, 1);
-    assert.match(proceso.errores(), /Catalogo invalido \(.*vak-primaria\.json\), 6 error\(es\)/);
+    assert.match(proceso.errores(), /Catalogo invalido \(.*catalogo-pendiente\.json\), 2 error\(es\)/);
+    assert.match(proceso.errores(), /reglas\[6\]\.umbral: valor PENDIENTE sin completar \[pendiente\]/);
     assert.match(proceso.errores(), /banco\[0\]\.umbral: valor PENDIENTE sin completar \[pendiente\]/);
+  });
+
+  it("arranca con el catalogo por defecto y solo advierte que R6 no es bloqueante", async () => {
+    const proceso = arrancar({ MVI_TOKEN: TOKEN });
+    const [, puerto] = await proceso.esperarTexto(/escuchando en el puerto (\d+)/);
+    assert.match(proceso.errores(), /advertencia del catalogo: reglas\[5\]\.severidad: .* \[regla-no-bloqueante\]/);
+    const respuesta = await fetch(`http://127.0.0.1:${puerto}/salud`);
+    assert.equal(respuesta.status, 200);
+    proceso.enviarSenal("SIGTERM");
+    assert.equal(await proceso.terminado, 0);
   });
 
   it("falla si una variable numerica no es valida", async () => {

@@ -33,7 +33,7 @@
       "descripcion": "prueba",
       "severidad": "bloqueante",
       "fuente": "prueba",
-      "parametros": { "coeficientes": { "constante": 200, "silabas": 0.5, "frases": 1 } }
+      "parametros": { "coeficientes": { "constante": 200, "silabas": 0.5, "frases": 1 }, "minimoPalabras": 1 }
     },
     {
       "id": "vocabulario-nivel",

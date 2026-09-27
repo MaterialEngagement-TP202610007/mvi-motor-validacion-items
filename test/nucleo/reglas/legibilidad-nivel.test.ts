@@ -47,6 +47,27 @@ describe("legibilidad-nivel", () => {
     assert.equal(medicion.valorMedido, 50);
   });
 
+  it("no evalua enunciados con menos palabras que minimoPalabras", () => {
+    const catalogo = catalogoPrueba((c) => {
+      c.reglas.find((r: { id: string }) => r.id === "legibilidad-nivel").parametros.minimoPalabras = 10;
+    });
+    const medicion = medir(legibilidadNivel, itemBase(), { catalogo });
+    assert.deepEqual(
+      [medicion.dispara, medicion.evaluada, medicion.valorMedido, medicion.umbral],
+      [false, false, "no evaluada", 10],
+    );
+    assert.match(medicion.mensaje, /el enunciado tiene 6 palabras, menos que el minimo de 10/);
+  });
+
+  it("evalua a partir de exactamente minimoPalabras palabras", () => {
+    const catalogo = catalogoPrueba((c) => {
+      c.reglas.find((r: { id: string }) => r.id === "legibilidad-nivel").parametros.minimoPalabras = 6;
+    });
+    const medicion = medir(legibilidadNivel, itemBase(), { catalogo });
+    assert.equal(medicion.evaluada, undefined);
+    assert.equal(medicion.valorMedido, 75);
+  });
+
   it("solo mide el enunciado, no las opciones", () => {
     const opcionesLargas = itemBase().opciones.map((opcion) => ({
       ...opcion,

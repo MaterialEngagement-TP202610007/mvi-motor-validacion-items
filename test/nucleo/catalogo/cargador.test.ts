@@ -2,7 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cargarCatalogo, ErrorCatalogo, interpretarCatalogo } from "../../../src/nucleo/catalogo/cargador.js";
-import { verificarCatalogo } from "../../../src/nucleo/catalogo/verificador.js";
 import { IDS_REGLAS } from "../../../src/nucleo/tipos.js";
 import { rutaRepo } from "../../apoyo/rutas.js";
 
@@ -79,43 +78,16 @@ describe("catalogo por defecto vak-primaria.json", () => {
   const ruta = rutaRepo("catalogos/vak-primaria.json");
   const crudo = JSON.parse(readFileSync(ruta, "utf8"));
 
-  it("solo falla por valores PENDIENTE, sin errores estructurales", () => {
-    const error = errorAlCargar(() => cargarCatalogo(ruta));
-    assert.ok(error.hallazgos.every((h) => h.tipo === "pendiente" && h.severidad === "error"));
+  it("carga sin errores y solo advierte que R6 no es bloqueante", () => {
+    const { advertencias } = cargarCatalogo(ruta);
     assert.deepEqual(
-      error.hallazgos.map((h) => h.ruta),
-      [
-        "reglas[4].umbral",
-        "reglas[5].umbral",
-        "reglas[6].umbral",
-        "reglas[7].umbral",
-        "banco[0].umbral",
-        "banco[0].parametros.minimoItems",
-      ],
+      advertencias.map((h) => [h.tipo, h.ruta, h.severidad]),
+      [["regla-no-bloqueante", "reglas[5].severidad", "advertencia"]],
     );
   });
 
-  it("una vez completados los PENDIENTE solo advierte que R6 no es bloqueante", () => {
-    // Valores ficticios solo para comprobar que todo lo ya definido en el catalogo es coherente.
-    const c = JSON.parse(readFileSync(ruta, "utf8"));
-    c.marcadores = { V: ["mirar"], A: ["escuchar"], K: ["tocar"] };
-    for (const nivel of c.niveles) {
-      nivel.maxPalabrasEnunciado = 30;
-      nivel.rangoLegibilidad = { min: 10, max: 40 };
-      nivel.vocabulario = ["clase"];
-    }
-    c.reglas[1].parametros.coeficientes = { constante: 100, silabas: 0.5, frases: 0.5 };
-    for (const indice of [4, 5, 6, 7]) {
-      c.reglas[indice].umbral = 0.5;
-    }
-    c.banco[0].umbral = 0.5;
-    c.banco[0].parametros.minimoItems = 30;
-    const resultado = verificarCatalogo(c);
-    assert.deepEqual(
-      resultado.hallazgos.map((h) => [h.tipo, h.ruta, h.severidad]),
-      [["regla-no-bloqueante", "reglas[5].severidad", "advertencia"]],
-    );
-    assert.ok(resultado.valido);
+  it("no conserva ningun valor PENDIENTE", () => {
+    assert.doesNotMatch(readFileSync(ruta, "utf8"), /PENDIENTE/);
   });
 
   it("contiene un solo nivel, el 6, con cuatro opciones por item", () => {

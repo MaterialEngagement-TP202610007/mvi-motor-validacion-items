@@ -7,6 +7,10 @@ export interface Medicion {
   readonly umbral: number | string;
   readonly severidad: Severidad;
   readonly mensaje: string;
+  // false cuando la regla no puede evaluarse sobre el item (por ejemplo, un
+  // enunciado demasiado corto para estimar su legibilidad). Nunca dispara, y la
+  // evaluacion la excluye de la matriz de la regla. Ausente equivale a true.
+  readonly evaluada?: false;
 }
 
 export interface OpcionPreparada {

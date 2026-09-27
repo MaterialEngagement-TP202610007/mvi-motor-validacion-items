@@ -537,12 +537,14 @@ function configurarLegibilidad(
   { crudo, analisis }: Contexto,
 ): ConfiguracionRegla<"legibilidad-nivel"> | undefined {
   advertirUmbralIgnorado(entrada, analisis);
-  const coeficientes = new Parametros(entrada, ["coeficientes"], analisis).coeficientes("coeficientes");
-  if (coeficientes === undefined) {
+  const parametros = new Parametros(entrada, ["coeficientes", "minimoPalabras"], analisis);
+  const coeficientes = parametros.coeficientes("coeficientes");
+  const minimoPalabras = parametros.entero("minimoPalabras", 1);
+  if (coeficientes === undefined || minimoPalabras === undefined) {
     return undefined;
   }
   comprobarTechoLegibilidad(coeficientes, crudo.niveles, analisis);
-  return { ...datosComunes("legibilidad-nivel", entrada.regla), parametros: { coeficientes } };
+  return { ...datosComunes("legibilidad-nivel", entrada.regla), parametros: { coeficientes, minimoPalabras } };
 }
 
 // L = constante - silabas * S - frases * F, con S (silabas por 100 palabras) >= 100

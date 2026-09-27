@@ -1,0 +1,59 @@
+# Calibracion de los umbrales de R5 a R8 y de la verificacion de banco
+
+Los seis umbrales que el catalogo dejo en `PENDIENTE` hasta la evaluacion (fase F8) se fijaron con el barrido de umbrales sobre el conjunto etiquetado: 44 items aprobados como positivos y 100 negativos construidos, 60 generados y 40 editados a mano, cada uno con una sola regla rota. Metodo de la evaluacion en [ADR-0022](../adr/0022-metodo-de-evaluacion.md).
+
+- `longitud-opciones` (R5): 0.35
+- `homogeneidad-opciones` (R6): 0.75
+- `exclusividad-opciones` (R7): 0.55
+- `independencia-banco` (R8): 0.5
+- `distribucion-posicional`: umbral 0.5, `minimoItems` 20
+
+## Criterio para R5, R7 y R8: borde inferior de la meseta
+
+En las tres reglas el barrido muestra una meseta de F1 = 1 sin falsos positivos sobre los aprobados:
+
+- R5: de 0.35 a 0.9;
+- R7: de 0.55 a 0.75;
+- R8: de 0.45 a 1.
+
+La meseta se explica por la construccion de los negativos, que se generaron por encima del maximo observado en los aprobados; no mide el rendimiento del motor ante defectos reales. Con esa meseta, el unico dato que aportan los aprobados es cual es el primer valor que no produce falsos positivos. Elegir por encima de ese borde solo reduce la sensibilidad sin evidencia que lo respalde. Por eso se toma el borde inferior: 0.35 en R5 y 0.55 en R7.
+
+Por debajo del borde aparecen falsos positivos sobre los aprobados:
+
+- R5 con 0.3: 2 de 44 (tasa 0.0455).
+- R7 con 0.5: 1 de 44 (tasa 0.0227).
+
+## R8: 0.5, desempate sin consecuencia medible
+
+El borde inferior de la meseta de R8 es 0.45. Con 0.45 y con 0.5 el comportamiento es identico:
+
+- sobre aprobados y negativos, F1 = 1 y cero falsos positivos;
+- en el lote crudo, ambos valores detectan el mismo item.
+
+Se toma 0.5 por ser el valor redondo dentro de ese tramo indistinguible. Es un desempate sin consecuencia medible, no una calibracion. Con 0.4 aparece 1 falso positivo sobre los aprobados (tasa 0.0227).
+
+## R6: 0.75, unico valor posible
+
+Con 4 opciones, la proporcion de la categoria dominante solo toma los valores 0.5, 0.75 y 1:
+
+- con 0.5 la regla nunca dispara (recall 0);
+- con 1 aparece un falso positivo sobre los aprobados (tasa 0.0227);
+- con 0.75 da F1 = 1 sin falsos positivos.
+
+## Verificacion de banco: umbral 0.5
+
+En los aprobados, la proporcion observada de K en la posicion 4 es 0.6364, frente al 0.3333 esperado con orden aleatorio. Es el sesgo real y documentado del banco.
+
+- Con umbrales de 0.5 a 0.6, la unica alerta es K@4.
+- Por debajo de 0.5 aparecen alertas de A@2 (0.4773) y V@3 (0.4773), cerca del azar, que serian ruido.
+- Desde 0.65, el sesgo real deja de detectarse.
+
+Se toma el borde inferior del tramo que detecta el sesgo sin producir ruido.
+
+## Verificacion de banco: minimoItems 20
+
+Por debajo de 20 items, la proporcion posicional de una dimension oscila demasiado para distinguir sesgo de azar. Es una decision de diseno, no derivada de la literatura.
+
+## Alcance
+
+Los umbrales se calibraron sobre el banco disponible, 44 aprobados. Los negativos construidos no representan la distribucion de defectos reales, y el lote crudo tiene 5 items. Un banco mayor o un conjunto de defectos reales puede mover los bordes de las mesetas.

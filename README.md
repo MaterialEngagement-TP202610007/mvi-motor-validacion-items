@@ -21,11 +21,11 @@ npm run build
 npm test
 ```
 
-El catalogo por defecto conserva los umbrales del barrido como `PENDIENTE` y con ellos el servicio no arranca (ver "Pasos pendientes antes de desplegar"). Para probar en local se usa el catalogo de pruebas, cuyos valores son ficticios:
+Para arrancar en local con el catalogo por defecto (`catalogos/vak-primaria.json`):
 
 ```
 export MVI_TOKEN=token-local-de-prueba-0123456789abcdef
-MVI_CATALOGO=test/fixtures/catalogo-prueba.json PORT=3000 node dist/src/main.js
+PORT=3000 node dist/src/main.js
 ```
 
 Para ver que reglas disparan sobre un archivo de items sin levantar el servidor:
@@ -186,12 +186,11 @@ Valores ya calibrados y su justificacion:
 
 - Marcadores de V, A y K: derivados empiricamente del banco de items aprobados con un criterio de dominancia y un filtro semantico. Procedimiento, exclusiones y resultado de R9 sobre los aprobados en [docs/metodo/derivacion-de-marcadores.md](docs/metodo/derivacion-de-marcadores.md).
 - Vocabulario del nivel 6: las formas distintas de las palabras de contenido del banco aprobado (`bench/derivar-vocabulario.ts`). Metodo y limitaciones en [docs/metodo/derivacion-de-vocabulario.md](docs/metodo/derivacion-de-vocabulario.md).
-- Coeficientes de legibilidad, rango de legibilidad del nivel 6 (70 a 120) y maximo de palabras del enunciado (30): justificados en [docs/metodo/calibracion-nivel-6.md](docs/metodo/calibracion-nivel-6.md).
+- Coeficientes de legibilidad, rango de legibilidad del nivel 6 (70 a 120), minimo de palabras para evaluar la legibilidad (20) y maximo de palabras del enunciado (30): justificados en [docs/metodo/calibracion-nivel-6.md](docs/metodo/calibracion-nivel-6.md).
 
-El catalogo por defecto conserva 6 valores `PENDIENTE`, los umbrales que se fijan con el barrido de la evaluacion. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+- Umbrales de `longitud-opciones` (0.35), `homogeneidad-opciones` (0.75), `exclusividad-opciones` (0.55) e `independencia-banco` (0.5), y umbral (0.5) y `minimoItems` (20) de la verificacion de banco: fijados con el barrido de umbrales de la evaluacion, en [docs/metodo/calibracion-umbrales.md](docs/metodo/calibracion-umbrales.md).
 
-- `reglas[4].umbral` a `reglas[7].umbral` (longitud, homogeneidad y exclusividad de opciones, independencia del banco)
-- `banco[0].umbral`, `banco[0].parametros.minimoItems`
+Un valor `PENDIENTE` en un catalogo impide arrancar el servicio; el error lista cada ruta.
 
 Flujo de trabajo:
 
@@ -209,6 +208,23 @@ El verificador rechaza ids ausentes, desconocidos, duplicados o faltantes, param
 - `umbral-permisivo`: el umbral de `vocabulario-nivel` es mayor que 0 o el de `redaccion-positiva` es mayor que 2, los valores que fija la definicion de cada regla.
 
 Para `longitud-enunciado` (`maxPalabrasEnunciado` de cada nivel) y para el limite inferior de `legibilidad-nivel` (`rangoLegibilidad.min`) no existe una cota que se pueda derivar de la definicion de la regla, y el servicio no impone ninguna. Un valor extremo, como un maximo de 100000 palabras, deja la regla sin efecto sin generar aviso. Estos valores son calibracion del autor del catalogo y quedan visibles en la seccion `niveles` de `GET /reglas`.
+
+## Evaluacion
+
+`npm run evaluar` evalua el nucleo, sin pasar por la API, sobre el conjunto etiquetado, y `npm run latencia` mide aparte la latencia de `POST /validar`. Metodo en [ADR-0021](docs/adr/0021-metricas-de-evaluacion.md) y [ADR-0022](docs/adr/0022-metodo-de-evaluacion.md).
+
+```
+npm run build
+npm run evaluar -- --catalogo catalogos/vak-primaria.json
+npm run latencia -- --catalogo <catalogo completo> --items datos/items-aprobados.json
+npm run latencia -- --url https://<servicio> --token <token>
+```
+
+- Conjuntos, en `datos/` (excluida del repositorio): `positivos.json` o `items-aprobados.json`, `negativos-construidos.json` mas `negativos-plantilla.json`, `negativos-reales.json` y `lote-crudo.json` o `items-no-aprobados.json`. Cada ruta se puede indicar con `--positivos`, `--construidos`, `--plantilla`, `--reales` y `--crudo`; un conjunto ausente se omite y el informe lo dice.
+- Los negativos construidos se generan desde el banco con `bench/construir-negativos.ts` (`--verificar` comprueba que cada uno rompe solo su regla; `--reemplazar <ids>` sustituye los que no). Si la plantilla tiene entradas sin editar, la evaluacion falla y las lista; `--sin-plantilla` evalua sin ella.
+- Si el catalogo evaluado tiene umbrales en `PENDIENTE`, cada uno necesita un `--provisional`. Las metricas del barrido no dependen de esos valores.
+- `--barrido R7=0.10:0.90:0.05` cambia el rango de una regla; por defecto se barren `longitud-opciones`, `exclusividad-opciones` e `independencia-banco` de 0,05 a 1 y `homogeneidad-opciones` en sus valores k/n. `--sin-barrido` lo omite.
+- Resultados en `evaluacion/resultados/<fecha>/` (excluida del repositorio): `resumen.txt`, `metricas-por-regla.csv`, `barrido.csv`, `r1.csv`, `advertencias.csv`, `distribuciones.csv`, `items.csv` y `banco.csv`.
 
 ## Despliegue
 
@@ -229,11 +245,11 @@ Condiciones del plan gratuito:
 
 ## Pasos pendientes antes de desplegar
 
-Fijar con el barrido de umbrales de la evaluacion (fase F8), sobre el conjunto etiquetado, los 6 valores `PENDIENTE` que quedan: los umbrales de `longitud-opciones`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`, y el umbral y `minimoItems` de la verificacion de banco. Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
+El catalogo por defecto ya no tiene valores `PENDIENTE`. Queda crear el servicio en Render (New > Blueprint) y copiar el `MVI_TOKEN` generado a la aplicacion que consume el motor.
 
 ## Limitaciones conocidas
 
-- `legibilidad-nivel` mide solo el enunciado. Es una decision de alcance, no una omision: sobre opciones de tres o cuatro palabras la formula da valores inestables.
+- `legibilidad-nivel` mide solo el enunciado. Es una decision de alcance, no una omision: sobre opciones de tres o cuatro palabras la formula da valores inestables. Por la misma razon no se evalua en enunciados de menos de `minimoPalabras` palabras (20 en el catalogo por defecto): los enunciados cortos no se controlan en legibilidad.
 - `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera. El vocabulario del nivel 6 se derivo de 44 items aprobados: es corto y rechazara palabras apropiadas para el nivel que no aparecen en el banco.
 - `redaccion-positiva` distingue la concordancia negativa ("no hago nada", una sola negacion) de la doble negacion por clausula, y cuenta como doble un enunciado negado junto a una opcion negada. No detecta prefijos negativos ("imposible", "desconocer"), la litote ("no dejo de") ni la negacion con "sin".
 - `homogeneidad-opciones` es heuristica: clasifica cada opcion por su palabra inicial (determinante, preposicion, pronombre, gerundio, infinitivo u otra), saltando los pronombres atonos antepuestos y separando los unidos a gerundio o infinitivo. "Otra" agrupa verbos conjugados, sustantivos y adjetivos, que sin analisis morfologico no se distinguen. Lo, la, los y las al inicio se leen como pronombres, aunque puedan ser articulos. Por eso su severidad es advertencia.
@@ -305,6 +321,9 @@ Las decisiones de implementacion no llevan cita academica. Cada una tiene un reg
 - [ADR-0018](docs/adr/0018-reglas-neutralizables.md) Avisos para reglas neutralizables desde el catalogo
 - [ADR-0019](docs/adr/0019-cliticos-en-homogeneidad.md) Cliticos en la clasificacion del inicio de las opciones (R6)
 - [ADR-0020](docs/adr/0020-despliegue-en-render.md) Despliegue en Render sin estado y arranque directo con node
+- [ADR-0021](docs/adr/0021-metricas-de-evaluacion.md) Definicion de disparo y metricas de la evaluacion
+- [ADR-0022](docs/adr/0022-metodo-de-evaluacion.md) Evaluacion del nucleo por conjunto y barrido por reevaluacion
+- [ADR-0023](docs/adr/0023-minimo-de-palabras-en-legibilidad.md) Minimo de palabras para evaluar la legibilidad
 
 ## Dependencias
 

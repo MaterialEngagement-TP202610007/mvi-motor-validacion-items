@@ -42,6 +42,7 @@ describe("composicion-dimensiones", () => {
   it("no evalua si el numero de opciones no coincide con el catalogo", () => {
     const medicion = medir(composicionDimensiones, conDimensiones(["V", "A", "K"], "V"));
     assert.equal(medicion.dispara, false);
+    assert.equal(medicion.evaluada, false);
     assert.match(medicion.mensaje, /no evaluada/);
   });
 

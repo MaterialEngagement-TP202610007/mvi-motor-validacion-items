@@ -154,6 +154,14 @@ describe("verificarCatalogo: parametros", () => {
     ]);
   });
 
+  it("exige minimoPalabras entero y positivo en legibilidad-nivel", () => {
+    const c = base();
+    regla(c, "legibilidad-nivel").parametros.minimoPalabras = 0;
+    esperarUnico(c, "parametro-invalido", "reglas[1].parametros.minimoPalabras", "error");
+    delete regla(c, "legibilidad-nivel").parametros.minimoPalabras;
+    esperarUnico(c, "parametro-faltante", "reglas[1].parametros.minimoPalabras", "error");
+  });
+
   it("rechaza listas vacias o con elementos que no son texto", () => {
     const c = base();
     regla(c, "homogeneidad-opciones").parametros.pronombres = [];

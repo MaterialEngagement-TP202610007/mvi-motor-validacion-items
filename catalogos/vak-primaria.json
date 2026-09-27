@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "marcadores": {
     "V": [
       "carteles", "colores", "colorido", "cuadro", "diagrama", "diagramas", "diseño", "diseños",
@@ -191,7 +191,7 @@
     },
     {
       "id": "legibilidad-nivel",
-      "descripcion": "El indice de legibilidad del enunciado esta dentro del rango definido para su nivel.",
+      "descripcion": "El indice de legibilidad del enunciado esta dentro del rango definido para su nivel; no se evalua en enunciados de menos de minimoPalabras palabras.",
       "severidad": "bloqueante",
       "fuente": "Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1; formula de Fernandez Huerta (1959)",
       "parametros": {
@@ -199,7 +199,8 @@
           "constante": 206.84,
           "silabas": 0.6,
           "frases": 1.02
-        }
+        },
+        "minimoPalabras": 20
       }
     },
     {
@@ -250,7 +251,7 @@
     {
       "id": "longitud-opciones",
       "descripcion": "Ninguna opcion se desvia de la longitud media mas alla del umbral y el numero de opciones coincide con el del catalogo.",
-      "umbral": "PENDIENTE",
+      "umbral": 0.35,
       "severidad": "bloqueante",
       "fuente": "Haladyna et al. (2002), pauta 24; Moreno et al. (2015), directriz 9, cuestiones 9.6 y 9.8",
       "parametros": {
@@ -260,7 +261,7 @@
     {
       "id": "homogeneidad-opciones",
       "descripcion": "Las opciones comparten estructura gramatical segun su patron de inicio y su categoria sintactica aproximada.",
-      "umbral": "PENDIENTE",
+      "umbral": 0.75,
       "severidad": "advertencia",
       "fuente": "Haladyna et al. (2002), pauta 23; Moreno et al. (2015), directriz 9, cuestion 9.4",
       "parametros": {
@@ -292,7 +293,7 @@
     {
       "id": "exclusividad-opciones",
       "descripcion": "Ningun par de opciones supera el umbral de similitud.",
-      "umbral": "PENDIENTE",
+      "umbral": 0.55,
       "severidad": "bloqueante",
       "fuente": "Haladyna et al. (2002), pauta 22; Moreno et al. (2015), directriz 9, cuestion 9.2",
       "parametros": { "medida": "solapamiento" }
@@ -300,7 +301,7 @@
     {
       "id": "independencia-banco",
       "descripcion": "El enunciado no supera el umbral de similitud frente al banco ni frente a los demas items del lote.",
-      "umbral": "PENDIENTE",
+      "umbral": 0.5,
       "severidad": "bloqueante",
       "fuente": "Haladyna et al. (2002), pauta 4; Moreno et al. (2015), directriz 6, cuestion 6.1",
       "parametros": { "medida": "jaccard" }
@@ -318,11 +319,11 @@
     {
       "id": "distribucion-posicional",
       "descripcion": "Ninguna dimension supera el umbral de proporcion en ninguna posicion de las opciones, calculado sobre el banco completo.",
-      "umbral": "PENDIENTE",
+      "umbral": 0.5,
       "severidad": "advertencia",
       "fuente": "Moreno, Martinez y Muniz (2015), directriz 9, cuestion 9.9",
       "parametros": {
-        "minimoItems": "PENDIENTE"
+        "minimoItems": 20
       }
     }
   ]
