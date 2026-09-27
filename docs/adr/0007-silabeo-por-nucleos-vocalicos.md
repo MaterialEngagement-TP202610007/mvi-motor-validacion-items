@@ -4,7 +4,7 @@ Estado: aceptada. Fase: F3.
 
 ## Contexto
 
-La legibilidad (R2) necesita contar silabas en espanol sin librerias. Las reglas del espanol en las que se apoya el algoritmo son un hecho de la lengua; su fuente figura como PENDIENTE-FUENTE-SILABEO hasta que el autor la verifique.
+La legibilidad (R2) necesita contar silabas en espanol sin librerias. Las reglas del espanol en las que se apoya el algoritmo son un hecho de la lengua; su fuente es Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa.
 
 ## Decision
 

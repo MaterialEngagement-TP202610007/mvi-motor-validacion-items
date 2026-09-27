@@ -85,13 +85,6 @@ describe("catalogo por defecto vak-primaria.json", () => {
     assert.deepEqual(
       error.hallazgos.map((h) => h.ruta),
       [
-        "niveles[0].maxPalabrasEnunciado",
-        "niveles[0].rangoLegibilidad.min",
-        "niveles[0].rangoLegibilidad.max",
-        "niveles[0].vocabulario",
-        "reglas[1].parametros.coeficientes.constante",
-        "reglas[1].parametros.coeficientes.silabas",
-        "reglas[1].parametros.coeficientes.frases",
         "reglas[4].umbral",
         "reglas[5].umbral",
         "reglas[6].umbral",

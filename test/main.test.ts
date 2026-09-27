@@ -70,7 +70,7 @@ describe("arranque del servicio", () => {
   it("falla con el catalogo por defecto listando cada valor PENDIENTE", async () => {
     const proceso = arrancar({ MVI_TOKEN: TOKEN });
     assert.equal(await proceso.terminado, 1);
-    assert.match(proceso.errores(), /Catalogo invalido \(.*vak-primaria\.json\), 13 error\(es\)/);
+    assert.match(proceso.errores(), /Catalogo invalido \(.*vak-primaria\.json\), 6 error\(es\)/);
     assert.match(proceso.errores(), /banco\[0\]\.umbral: valor PENDIENTE sin completar \[pendiente\]/);
   });
 

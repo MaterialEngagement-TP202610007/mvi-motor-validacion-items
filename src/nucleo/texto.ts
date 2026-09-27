@@ -70,7 +70,7 @@ function hayFrontera(anterior: Vocal, actual: Vocal): boolean {
   return abiertas || tildeRompeDiptongo || cerradasIguales;
 }
 
-// Fuente de las reglas de silabeo: PENDIENTE-FUENTE-SILABEO (ver fundamentos.ts).
+// Fuente de las reglas de silabeo: ver FUENTE_ORTOGRAFIA en fundamentos.ts.
 // Cuenta nucleos vocalicos segun el silabeo ortografico: dentro de cada secuencia
 // de vocales, cada par adyacente en hiato abre un nucleo nuevo. La h no corta la
 // secuencia (prohi-bir), y la u muda de qu/gu nunca agrega fronteras.

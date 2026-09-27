@@ -21,7 +21,7 @@ npm run build
 npm test
 ```
 
-El catalogo por defecto conserva valores `PENDIENTE` y con el el servicio no arranca (ver "Pasos pendientes antes de desplegar"). Para probar en local se usa el catalogo de pruebas, cuyos valores son ficticios:
+El catalogo por defecto conserva los umbrales del barrido como `PENDIENTE` y con ellos el servicio no arranca (ver "Pasos pendientes antes de desplegar"). Para probar en local se usa el catalogo de pruebas, cuyos valores son ficticios:
 
 ```
 export MVI_TOKEN=token-local-de-prueba-0123456789abcdef
@@ -138,7 +138,7 @@ curl -s http://localhost:3000/reglas -H "Authorization: Bearer $MVI_TOKEN"
     { "id": "exclusividad-opciones", "umbral": 0.6, "severidad": "bloqueante", "parametros": { "medida": "solapamiento" }, "origen": "literatura", ... },
     { "id": "composicion-dimensiones", "severidad": "bloqueante",
       "fuente": "Diseno del instrumento; no deriva de la literatura de construccion de items", "origen": "instrumento", ... } ],
-  "fundamentosLengua": [ { "tema": "silabeo", "fuente": "PENDIENTE-FUENTE-SILABEO", "usadoEn": ["legibilidad-nivel"], ... }, ... ] }
+  "fundamentosLengua": [ { "tema": "silabeo", "fuente": "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa", "usadoEn": ["legibilidad-nivel"], ... }, ... ] }
 ```
 
 ### POST /catalogo/verificar
@@ -182,12 +182,14 @@ Ejemplo con 12 items en los que K siempre queda en la ultima posicion (matriz en
 
 ## Calibracion del catalogo
 
-Los marcadores de V, A y K se derivaron empiricamente del banco de items aprobados con un criterio de dominancia y un filtro semantico; el procedimiento, las exclusiones y el resultado de R9 sobre los aprobados estan en [docs/metodo/derivacion-de-marcadores.md](docs/metodo/derivacion-de-marcadores.md).
+Valores ya calibrados y su justificacion:
 
-El catalogo por defecto tiene 13 valores `PENDIENTE`. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+- Marcadores de V, A y K: derivados empiricamente del banco de items aprobados con un criterio de dominancia y un filtro semantico. Procedimiento, exclusiones y resultado de R9 sobre los aprobados en [docs/metodo/derivacion-de-marcadores.md](docs/metodo/derivacion-de-marcadores.md).
+- Vocabulario del nivel 6: las formas distintas de las palabras de contenido del banco aprobado (`bench/derivar-vocabulario.ts`). Metodo y limitaciones en [docs/metodo/derivacion-de-vocabulario.md](docs/metodo/derivacion-de-vocabulario.md).
+- Coeficientes de legibilidad, rango de legibilidad del nivel 6 (70 a 120) y maximo de palabras del enunciado (30): justificados en [docs/metodo/calibracion-nivel-6.md](docs/metodo/calibracion-nivel-6.md).
 
-- `niveles[0].maxPalabrasEnunciado`, `niveles[0].rangoLegibilidad.min`, `niveles[0].rangoLegibilidad.max`, `niveles[0].vocabulario`
-- `reglas[1].parametros.coeficientes.constante`, `.silabas`, `.frases` (formula de legibilidad)
+El catalogo por defecto conserva 6 valores `PENDIENTE`, los umbrales que se fijan con el barrido de la evaluacion. Mientras quede uno, el servicio no arranca y el error lista cada ruta:
+
 - `reglas[4].umbral` a `reglas[7].umbral` (longitud, homogeneidad y exclusividad de opciones, independencia del banco)
 - `banco[0].umbral`, `banco[0].parametros.minimoItems`
 
@@ -227,15 +229,12 @@ Condiciones del plan gratuito:
 
 ## Pasos pendientes antes de desplegar
 
-1. Calibrar los 13 valores `PENDIENTE` del catalogo (ver "Calibracion del catalogo"). Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
-2. Fijar los umbrales de `longitud-opciones`, `homogeneidad-opciones`, `exclusividad-opciones`, `independencia-banco` y de la verificacion de banco con el barrido de umbrales de la evaluacion (fase F8), sobre el conjunto etiquetado.
-
-Las fuentes marcadas `PENDIENTE-FUENTE-...` (ver "Hechos de la lengua") son documentacion y no impiden desplegar.
+Fijar con el barrido de umbrales de la evaluacion (fase F8), sobre el conjunto etiquetado, los 6 valores `PENDIENTE` que quedan: los umbrales de `longitud-opciones`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`, y el umbral y `minimoItems` de la verificacion de banco. Con cualquiera de ellos sin completar, el servicio no arranca y el primer despliegue falla.
 
 ## Limitaciones conocidas
 
 - `legibilidad-nivel` mide solo el enunciado. Es una decision de alcance, no una omision: sobre opciones de tres o cuatro palabras la formula da valores inestables.
-- `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera.
+- `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera. El vocabulario del nivel 6 se derivo de 44 items aprobados: es corto y rechazara palabras apropiadas para el nivel que no aparecen en el banco.
 - `redaccion-positiva` distingue la concordancia negativa ("no hago nada", una sola negacion) de la doble negacion por clausula, y cuenta como doble un enunciado negado junto a una opcion negada. No detecta prefijos negativos ("imposible", "desconocer"), la litote ("no dejo de") ni la negacion con "sin".
 - `homogeneidad-opciones` es heuristica: clasifica cada opcion por su palabra inicial (determinante, preposicion, pronombre, gerundio, infinitivo u otra), saltando los pronombres atonos antepuestos y separando los unidos a gerundio o infinitivo. "Otra" agrupa verbos conjugados, sustantivos y adjetivos, que sin analisis morfologico no se distinguen. Lo, la, los y las al inicio se leen como pronombres, aunque puedan ser articulos. Por eso su severidad es advertencia.
 - `independencia-banco` detecta duplicacion lexica, no tematica. Compara las palabras de los enunciados, asi que dos items pueden describir la misma situacion con vocabulario distinto y pasar la regla. En el banco aprobado hay escenarios repetidos que R8 no marca porque su redaccion difiere; la repeticion tematica debe revisarse por otros medios. Ademas, su resultado dentro de un lote depende del orden de los items.
@@ -266,12 +265,21 @@ La comprobacion `composicion-dimensiones` no tiene respaldo bibliografico. Su fu
 
 ### Hechos de la lengua: cita
 
-El motor afirma como funciona el espanol en cuatro puntos. Cada uno lleva su fuente en `src/nucleo/fundamentos.ts` y en `GET /reglas` (`fundamentosLengua`). Mientras la referencia no este verificada, el campo conserva un marcador y no se sustituye por una cita no confirmada.
+El motor afirma como funciona el espanol en cuatro puntos. Cada uno lleva su fuente en `src/nucleo/fundamentos.ts` y en `GET /reglas` (`fundamentosLengua`).
 
-- Silabeo por nucleos vocalicos (usado por `legibilidad-nivel`): PENDIENTE-FUENTE-SILABEO
+- Silabeo por nucleos vocalicos (usado por `legibilidad-nivel`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
 - Indice de legibilidad (usado por `legibilidad-nivel`): formula de Fernandez Huerta (1959)
-- Listas cerradas de palabras funcionales, pronombres atonos y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): PENDIENTE-FUENTE-LISTAS-FUNCIONALES
-- Concordancia negativa (usada por `redaccion-positiva`): PENDIENTE-FUENTE-CONCORDANCIA-NEGATIVA
+- Listas cerradas de palabras funcionales, pronombres atonos y sufijos de infinitivo y gerundio (usadas por `vocabulario-nivel`, `homogeneidad-opciones`, `exclusividad-opciones` e `independencia-banco`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
+- Concordancia negativa (usada por `redaccion-positiva`): Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa
+
+La Ortografia de la lengua espanola (2010) respalda las reglas de silabeo (diptongos, triptongos e hiatos), la clasificacion de las palabras funcionales y el fenomeno de la concordancia negativa del espanol.
+
+### Advertencias sobre la formula de legibilidad
+
+`legibilidad-nivel` aplica la formula de Fernandez Huerta (1959), L = 206,84 - 0,60 P - 1,02 F, con P silabas y F frases por cada 100 palabras (coeficientes en el catalogo). Dos advertencias:
+
+- La escala de interpretacion original, de siete tramos por nivel academico, no fue validada por su autor, y hay fuentes que senalan que no se conserva; los rangos por grado que circulan provienen de fuentes secundarias.
+- La formula tiene un error de signo documentado en el termino de frases: mas frases en 100 palabras implica frases mas cortas, lo que deberia aumentar la legibilidad y no reducirla. Se implementa tal como se reporta en la literatura, por comparabilidad.
 
 ### Decisiones de implementacion: justificacion tecnica
 

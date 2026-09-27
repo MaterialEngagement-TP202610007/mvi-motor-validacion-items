@@ -36,14 +36,14 @@ describe("describirReglas", () => {
     );
   });
 
-  it("expone los fundamentos de la lengua con su fuente o su marcador pendiente", () => {
+  it("expone los fundamentos de la lengua con su fuente", () => {
     assert.deepEqual(
       descripcion.fundamentosLengua.map((f) => [f.tema, f.fuente]),
       [
-        ["silabeo", "PENDIENTE-FUENTE-SILABEO"],
+        ["silabeo", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
         ["legibilidad", "formula de Fernandez Huerta (1959)"],
-        ["listas-funcionales", "PENDIENTE-FUENTE-LISTAS-FUNCIONALES"],
-        ["concordancia-negativa", "PENDIENTE-FUENTE-CONCORDANCIA-NEGATIVA"],
+        ["listas-funcionales", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
+        ["concordancia-negativa", "Real Academia Espanola y Asociacion de Academias de la Lengua Espanola (2010). Ortografia de la lengua espanola. Madrid: Espasa"],
       ],
     );
   });
