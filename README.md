@@ -4,7 +4,7 @@ Motor de validacion de items para cuestionarios de estilos de aprendizaje VAK (v
 
 Los items no tienen respuesta correcta: cada opcion representa una preferencia y todas son igualmente validas. El motor no asume clave, distractores ni pistas.
 
-Para empezar a usarlo o integrarlo sin conocer el repositorio: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md).
+Para empezar a usarlo o integrarlo sin conocer el repositorio: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md). Para su papel dentro de la plataforma MathE y la integracion con su backend: [docs/INTEGRACION-MATHE.md](docs/INTEGRACION-MATHE.md).
 
 ## Alcance
 
