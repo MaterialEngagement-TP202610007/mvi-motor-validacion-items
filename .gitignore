@@ -15,3 +15,8 @@ lote-crudo.json
 *.xls
 *.xlsx
 *.ods
+
+# Variables de entorno locales: solo se versiona la plantilla .env.template.
+.env
+.env.*
+!.env.template
