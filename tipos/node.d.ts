@@ -181,3 +181,12 @@ declare module "node:assert/strict" {
   }
   export default assert;
 }
+
+declare module "node:crypto" {
+  interface Hash {
+    update(datos: string): Hash;
+    digest(codificacion: "base64"): string;
+  }
+
+  export function createHash(algoritmo: "sha256"): Hash;
+}

@@ -2,14 +2,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Catalogo } from "../nucleo/index.js";
 import { autenticar } from "./autenticacion.js";
 import { cabecera, leerCuerpoJson } from "./cuerpo.js";
-import { resolverRuta, type Ruta } from "./enrutador.js";
+import { resolverRuta, type Respuesta } from "./enrutador.js";
 import { cuerpoDeError, ErrorHttp } from "./errores.js";
-import { rutaBancoVerificar } from "./rutas/banco-verificar.js";
-import { rutaCatalogoVerificar } from "./rutas/catalogo-verificar.js";
-import { rutaReglas } from "./rutas/reglas.js";
-import { rutaSalud } from "./rutas/salud.js";
-import { rutaValidar } from "./rutas/validar.js";
+import { crearRutas } from "./rutas/indice.js";
 
+const TIPO_JSON = "application/json; charset=utf-8";
 const TIEMPO_MAXIMO_PETICION_MS = 30_000;
 
 export interface Registro {
@@ -40,13 +37,7 @@ const registroConsola: Registro = {
 export function crearServidor(opciones: OpcionesServidor): ServidorMvi {
   const aplicacion = { catalogo: opciones.catalogo, inicio: opciones.inicio ?? Date.now() };
   const registro = opciones.registro ?? registroConsola;
-  const rutas: readonly Ruta[] = [
-    rutaSalud(aplicacion),
-    rutaReglas(aplicacion),
-    rutaValidar(aplicacion),
-    rutaCatalogoVerificar(),
-    rutaBancoVerificar(aplicacion),
-  ];
+  const rutas = crearRutas(aplicacion);
   let contador = 0;
   let cerrando = false;
 
@@ -64,10 +55,10 @@ export function crearServidor(opciones: OpcionesServidor): ServidorMvi {
         autenticar(cabecera(peticion, "authorization"), opciones.token);
       }
       const resultado = await ruta.manejador(() => leerCuerpoJson(peticion, opciones.limiteCuerpo));
-      enviar(respuesta, id, cerrando, resultado.estado, resultado.cuerpo);
+      enviar(respuesta, id, cerrando, resultado.estado, ...serializar(resultado));
     } catch (error) {
       if (error instanceof ErrorHttp) {
-        enviar(respuesta, id, cerrando || error.cerrarConexion, error.estado, cuerpoDeError(error.codigo, error.message, error.detalles), error.cabeceras, () => {
+        enviar(respuesta, id, cerrando || error.cerrarConexion, error.estado, JSON.stringify(cuerpoDeError(error.codigo, error.message, error.detalles)), TIPO_JSON, error.cabeceras, () => {
           if (error.cerrarConexion) {
             peticion.destroy();
           }
@@ -76,7 +67,7 @@ export function crearServidor(opciones: OpcionesServidor): ServidorMvi {
       }
       const traza = error instanceof Error ? (error.stack ?? error.message) : String(error);
       registro.error(`error interno id=${id}: ${traza}`);
-      enviar(respuesta, id, cerrando, 500, cuerpoDeError("error-interno", "error interno", { idPeticion: id }));
+      enviar(respuesta, id, cerrando, 500, JSON.stringify(cuerpoDeError("error-interno", "error interno", { idPeticion: id })), TIPO_JSON);
     }
   };
 
@@ -105,21 +96,28 @@ export function crearServidor(opciones: OpcionesServidor): ServidorMvi {
   return { servidor, apagar };
 }
 
+function serializar(resultado: Respuesta): [texto: string, tipoContenido: string, cabeceras: Readonly<Record<string, string>>] {
+  if ("texto" in resultado) {
+    return [resultado.texto, resultado.tipoContenido, resultado.cabeceras ?? {}];
+  }
+  return [JSON.stringify(resultado.cuerpo), TIPO_JSON, {}];
+}
+
 function enviar(
   respuesta: ServerResponse,
   id: string,
   cerrarConexion: boolean,
   estado: number,
-  cuerpo: unknown,
+  texto: string,
+  tipoContenido: string,
   cabeceras: Readonly<Record<string, string>> = {},
   alTerminar?: () => void,
 ): void {
   if (respuesta.headersSent) {
     return;
   }
-  const texto = JSON.stringify(cuerpo);
   respuesta.statusCode = estado;
-  respuesta.setHeader("Content-Type", "application/json; charset=utf-8");
+  respuesta.setHeader("Content-Type", tipoContenido);
   respuesta.setHeader("Content-Length", new TextEncoder().encode(texto).length);
   respuesta.setHeader("Cache-Control", "no-store");
   respuesta.setHeader("X-Content-Type-Options", "nosniff");

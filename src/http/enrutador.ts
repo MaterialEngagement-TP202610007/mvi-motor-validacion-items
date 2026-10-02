@@ -5,11 +5,22 @@ export interface RespuestaJson {
   readonly cuerpo: unknown;
 }
 
+// Respuesta no JSON (por ejemplo la pagina de documentacion): el texto se envia
+// tal cual con su tipo de contenido y las cabeceras adicionales indicadas.
+export interface RespuestaTexto {
+  readonly estado: number;
+  readonly texto: string;
+  readonly tipoContenido: string;
+  readonly cabeceras?: Readonly<Record<string, string>>;
+}
+
+export type Respuesta = RespuestaJson | RespuestaTexto;
+
 export interface Ruta {
   readonly metodo: "GET" | "POST";
   readonly ruta: string;
   readonly autenticada: boolean;
-  readonly manejador: (leerCuerpo: () => Promise<unknown>) => Promise<RespuestaJson> | RespuestaJson;
+  readonly manejador: (leerCuerpo: () => Promise<unknown>) => Promise<Respuesta> | Respuesta;
 }
 
 export function resolverRuta(rutas: readonly Ruta[], metodo: string, url: string): Ruta {
