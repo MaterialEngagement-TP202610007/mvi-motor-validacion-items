@@ -44,7 +44,9 @@ No Swagger/OpenAPI exists (verified: no `swagger`/`openapi` matches in the repo)
 - RED observed: `npm run build` failed (TS2307 missing `rutas/indice.js` and `rutas/docs.js`) before implementation; GREEN afterwards.
 - Evidence: `npm run typecheck` clean; `npm test` 494 pass / 0 fail; smoke on PORT=3998: `/openapi.json` 200 JSON, `/docs` 200 text/html with CSP (script hash sha256), `/reglas` 401 without token.
 - T2 done: ADR-0024, README (auth note, contract section, run section, ADR list), GUIA-DE-USO mention (commit: see git log, `docs: document OpenAPI and Swagger UI endpoints`).
+- Parent check: `npm test` 494/494 re-run; Swagger UI rendered in real browser (Playwright) under CSP, only favicon 404.
+- Native review: high risk (process_boundary in tipos/node.d.ts), consent granted, 4 lenses, approved and acknowledged (lineage review-1111177c05cd9f17). Non-blocking follow-ups: no SRI on CDN assets, hardcoded spec version duplicated with package.json, error schemas not test-covered, CDN dependency for /docs.
 - Delivery: single-pr; nothing pushed.
 
 ## Next step
-Review the branch and open the PR (user decision); native review only if RDD is enabled.
+Push / PR / merge to master: user decision. Optional follow-up: SRI hashes for CDN assets.
