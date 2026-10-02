@@ -59,6 +59,8 @@ advertencia del catalogo: reglas[5].severidad: "homogeneidad-opciones" tiene sev
 mvi escuchando en el puerto 3000; catalogo 0.2.0 (.../catalogos/vak-primaria.json)
 ```
 
+Con el servicio en marcha puedes explorar y probar los endpoints desde el navegador en `http://localhost:3000/docs` (Swagger UI; pulsa **Authorize** y pega tu `MVI_TOKEN`). La especificacion OpenAPI esta en `http://localhost:3000/openapi.json`. Ambas rutas son publicas, y la pagina necesita acceso a internet para cargar Swagger UI desde un CDN.
+
 La advertencia es esperada: recuerda que R6 no bloquea. Variables de entorno: `MVI_TOKEN` (obligatoria), `PORT` (3000), `MVI_CATALOGO` (otro catalogo) y `MVI_LIMITE_CUERPO_BYTES` (1 MiB).
 
 Las respuestas de esta seccion son reales, obtenidas con el catalogo 0.2.0. Los items de ejemplo son inventados para esta guia; algunas respuestas largas van en extracto.

@@ -30,6 +30,8 @@ export MVI_TOKEN=token-local-de-prueba-0123456789abcdef
 PORT=3000 node dist/src/main.js
 ```
 
+Con el servicio en marcha, la documentacion interactiva (Swagger UI) esta en `http://localhost:3000/docs` y la especificacion OpenAPI en `http://localhost:3000/openapi.json`; ninguna exige token.
+
 Para ver que reglas disparan sobre un archivo de items sin levantar el servidor:
 
 ```
@@ -55,7 +57,7 @@ Los ejemplos de esta seccion son respuestas reales del servicio con el catalogo 
 
 ### Autenticacion
 
-Todos los endpoints salvo `GET /salud` exigen la cabecera `Authorization: Bearer <MVI_TOKEN>`. Sin ella, o con otro token, responden 401.
+Todos los endpoints salvo `GET /salud`, `GET /openapi.json` y `GET /docs` exigen la cabecera `Authorization: Bearer <MVI_TOKEN>`. Sin ella, o con otro token, responden 401.
 
 ### Errores
 
@@ -78,6 +80,10 @@ En la entrada de items, un campo desconocido no es un error: se ignora y se devu
 { "error": { "codigo": "entrada-invalida", "mensaje": "la entrada no cumple el contrato",
   "detalles": [ { "ruta": "items[0].dimensionDeclarada", "mensaje": "se esperaba \"V\", \"A\" o \"K\", se recibio el texto \"R\"" } ] } }
 ```
+
+### GET /openapi.json y GET /docs
+
+Sin autenticacion. `GET /openapi.json` devuelve la especificacion OpenAPI 3.0.3 de todos los endpoints y `GET /docs` una pagina Swagger UI para explorarlos y probarlos: con **Authorize** se pega el valor de `MVI_TOKEN` y el navegador lo recuerda entre recargas. La pagina carga Swagger UI desde `cdn.jsdelivr.net` (version fijada), por lo que el navegador necesita acceso a internet; la especificacion no. Decision en [ADR-0024](docs/adr/0024-documentacion-openapi.md).
 
 ### GET /salud
 
@@ -326,6 +332,7 @@ Las decisiones de implementacion no llevan cita academica. Cada una tiene un reg
 - [ADR-0021](docs/adr/0021-metricas-de-evaluacion.md) Definicion de disparo y metricas de la evaluacion
 - [ADR-0022](docs/adr/0022-metodo-de-evaluacion.md) Evaluacion del nucleo por conjunto y barrido por reevaluacion
 - [ADR-0023](docs/adr/0023-minimo-de-palabras-en-legibilidad.md) Minimo de palabras para evaluar la legibilidad
+- [ADR-0024](docs/adr/0024-documentacion-openapi.md) Documentacion OpenAPI y Swagger UI en el mismo servicio
 
 ## Dependencias
 
