@@ -89,10 +89,10 @@ describe("catalogo por defecto vak-primaria.json", () => {
     );
   });
 
-  it("fija la version 0.3.0 y tolera dos palabras fuera del vocabulario en R3 (ADR-0025)", () => {
+  it("fija la version 0.4.0 y tolera cinco palabras fuera del vocabulario en R3 (ADR-0025, ADR-0026)", () => {
     const r3 = (crudo.reglas as Array<{ id: string; umbral: number; severidad: string }>).find((r) => r.id === "vocabulario-nivel");
-    assert.equal(crudo.version, "0.3.0");
-    assert.deepEqual([r3?.umbral, r3?.severidad], [2, "bloqueante"]);
+    assert.equal(crudo.version, "0.4.0");
+    assert.deepEqual([r3?.umbral, r3?.severidad], [5, "bloqueante"]);
   });
 
   it("no conserva ningun valor PENDIENTE", () => {

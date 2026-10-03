@@ -206,6 +206,13 @@ describe("expandirVocabulario", () => {
     const otra = expandirVocabulario(base).vocabulario;
     assert.deepEqual(una, otra);
   });
+
+  it("el vocabulario del catalogo por defecto es exactamente la expansion de la base", () => {
+    const catalogo = JSON.parse(readFileSync(rutaRepo("catalogos/vak-primaria.json"), "utf8")) as {
+      niveles: Array<{ nivel: number; vocabulario: string[] }>;
+    };
+    assert.deepEqual(catalogo.niveles[0]?.vocabulario, expandirVocabulario(base).vocabulario);
+  });
 });
 
 describe("formatearLista", () => {
