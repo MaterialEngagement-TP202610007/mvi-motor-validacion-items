@@ -395,9 +395,9 @@ export const ESPECIFICACION_OPENAPI: Objeto = {
                   violaciones: [
                     {
                       reglaId: "vocabulario-nivel",
-                      mensaje: "11 palabra(s) fuera del vocabulario del nivel 6 (tolerancia 2): \"como\", \"prefieres\", \"un\", ...",
+                      mensaje: "11 palabra(s) fuera del vocabulario del nivel 6 (tolerancia 5): \"como\", \"prefieres\", \"un\", ...",
                       valorMedido: 11,
-                      umbral: 2,
+                      umbral: 5,
                       severidad: "bloqueante",
                     },
                   ],

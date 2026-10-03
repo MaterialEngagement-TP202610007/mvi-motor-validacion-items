@@ -1,6 +1,6 @@
 # ADR-0025: R3 en dos bandas, con tolerancia de palabras fuera del vocabulario
 
-Estado: aceptada.
+Estado: aceptada. El vocabulario y el valor de N se actualizaron en [ADR-0026](0026-expansion-flexiva-del-vocabulario.md) (catalogo 0.4.0: vocabulario expandido, `umbral: 5`).
 
 ## Contexto
 

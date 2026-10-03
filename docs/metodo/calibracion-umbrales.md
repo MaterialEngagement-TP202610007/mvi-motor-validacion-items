@@ -54,7 +54,7 @@ Se toma el borde inferior del tramo que detecta el sesgo sin producir ruido.
 
 Por debajo de 20 items, la proporcion posicional de una dimension oscila demasiado para distinguir sesgo de azar. Es una decision de diseno, no derivada de la literatura.
 
-## R3: tolerancia de 2 palabras fuera del vocabulario
+## R3: tolerancia de 5 palabras fuera del vocabulario
 
 A diferencia de R5 a R8, el umbral de R3 no se fijo con el barrido sobre los negativos construidos, sino con un lote independiente de 9 items generados por el backend de MathE (Gemini, 2026-10-02), que no intervinieron en la derivacion del vocabulario. El catalogo 0.2.0 (umbral 0) los rechazo a todos solo por R3 (uno tambien por R2). Se repitio `npm run probar -- items.json --catalogo <copia con R3 umbral N> --todas`:
 
@@ -68,7 +68,23 @@ A diferencia de R5 a R8, el umbral de R3 no se fijo con el barrido sobre los neg
 
 Las palabras recurrentes fuera del vocabulario eran flexiones de formas listadas (clara y claras frente a claro, color frente a colores, grupales frente a grupal, organiza frente a organizar) y palabras comunes ausentes de las 1149 formas derivadas de 44 items (muy, dibujar, alumno, deber).
 
-Criterio: N = 2 es el primer valor que aprueba items; N = 1 no tiene efecto en este lote y N = 3 y 4 no suman mas que una aprobacion mas, con mas vocabulario sin revisar. Con N > 0, de 1 a N palabras se reportan como advertencia (el item se aprueba) y por encima de N la regla es bloqueante ([ADR-0025](../adr/0025-r3-en-dos-bandas.md)). Limitaciones: 9 items de un solo generador, y el recall de R3 sobre los negativos construidos baja porque los que tienen N palabras o menos fuera del vocabulario ya no se rechazan. El valor debe revisarse con un lote mayor.
+Criterio con el vocabulario de 1149 formas (catalogo 0.3.0): N = 2 es el primer valor que aprueba items; N = 1 no tiene efecto en este lote y N = 3 y 4 no suman mas que una aprobacion mas, con mas vocabulario sin revisar. Con N > 0, de 1 a N palabras se reportan como advertencia (el item se aprueba) y por encima de N la regla es bloqueante ([ADR-0025](../adr/0025-r3-en-dos-bandas.md)). Limitaciones: 9 items de un solo generador, y el recall de R3 sobre los negativos construidos baja porque los que tienen N palabras o menos fuera del vocabulario ya no se rechazan. El valor debe revisarse con un lote mayor.
+
+### Con el vocabulario expandido (catalogo 0.4.0)
+
+Con N = 2 solo se aprobaban 2 de 9 items, y las palabras fuera del vocabulario eran sobre todo flexiones regulares de formas listadas. El vocabulario se amplio por flexion regular y una lista cerrada de adverbios, de 1149 a 12068 formas ([ADR-0026](../adr/0026-expansion-flexiva-del-vocabulario.md), `docs/metodo/derivacion-de-vocabulario.md`). Se repitio la medicion sobre el mismo lote de 9 items con copias del catalogo expandido y el umbral de R3 en N:
+
+| Umbral de R3 (N) | Items aprobados |
+|---|---|
+| 2 | 3/9 |
+| 3 | 4/9 |
+| 4 | 7/9 |
+| 5 | 8/9 |
+| 6 | 8/9 |
+
+Criterio: N = 5 es el primer valor que alcanza el maximo del lote. N = 6 no suma ninguna aprobacion, y el rechazo restante (q37) lo causa R2 (legibilidad 63.34, minimo 70), no R3. Con N = 5 los items aprobados traen de 0 a 5 palabras fuera del vocabulario, todas listadas en la advertencia (las mas frecuentes: "dibujar", "elaborar", "planificar", "campeonato"). La expansion sola, con N = 2, aprueba solo 3 de 9: la mayoria de las palabras fuera son lexemas nuevos, que absorbe la tolerancia.
+
+Limitaciones: el mismo lote de 9 items motivo y midio el cambio, asi que N = 5 y la expansion pueden estar sobreajustados a un solo generador. Tampoco se pudo medir el recall de R3 sobre los negativos construidos con el vocabulario ampliado (`npm run evaluar` necesita `datos/`, que no estaba disponible); con vocabulario mayor y tolerancia 5 baja y esta sin medir. Debe revisarse con un lote mayor y, cuando haya `datos/`, repetir la evaluacion.
 
 ## Alcance
 
