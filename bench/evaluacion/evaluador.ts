@@ -64,7 +64,7 @@ export interface ResultadoEvaluacion {
   readonly banco: readonly PuntoBanco[];
 }
 
-// R3 y R4 son reglas de dos bandas (ADR-0026, ADR-0010): solo cuentan como disparo
+// R3 y R4 son reglas de dos bandas (ADR-0025, ADR-0010): solo cuentan como disparo
 // cuando son bloqueantes; la banda de tolerancia (palabras fuera del vocabulario,
 // negacion simple) es una advertencia que se reporta aparte. Las demas reglas cuentan
 // cualquier disparo, incluida homogeneidad-opciones, cuya severidad es advertencia.

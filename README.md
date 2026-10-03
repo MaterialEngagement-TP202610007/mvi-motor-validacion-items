@@ -114,8 +114,8 @@ curl -s -X POST http://localhost:3000/validar \
 
 { "resultados": [ { "id": "q1", "indice": 0, "aprobado": false, "violaciones": [
     { "reglaId": "vocabulario-nivel",
-      "mensaje": "11 palabra(s) fuera del vocabulario del nivel 6: \"como\", \"prefieres\", \"un\", \"nuevo\", \"imagenes\", \"del\", \"mirar\", \"video\", \"una\", \"explicacion\", \"experimento\"",
-      "valorMedido": 11, "umbral": 0, "severidad": "bloqueante" } ] } ],
+      "mensaje": "11 palabra(s) fuera del vocabulario del nivel 6 (tolerancia 2): \"como\", \"prefieres\", \"un\", \"nuevo\", \"imagenes\", \"del\", \"mirar\", \"video\", \"una\", \"explicacion\", \"experimento\"",
+      "valorMedido": 11, "umbral": 2, "severidad": "bloqueante" } ] } ],
   "resumen": { "total": 1, "aprobados": 0, "rechazados": 1, "porRegla": {
     "longitud-enunciado": { "bloqueantes": 0, "advertencias": 0 },
     "legibilidad-nivel": { "bloqueantes": 0, "advertencias": 0 },
@@ -194,6 +194,7 @@ Valores ya calibrados y su justificacion:
 
 - Marcadores de V, A y K: derivados empiricamente del banco de items aprobados con un criterio de dominancia y un filtro semantico. Procedimiento, exclusiones y resultado de R9 sobre los aprobados en [docs/metodo/derivacion-de-marcadores.md](docs/metodo/derivacion-de-marcadores.md).
 - Vocabulario del nivel 6: las formas distintas de las palabras de contenido del banco aprobado (`bench/derivar-vocabulario.ts`). Metodo y limitaciones en [docs/metodo/derivacion-de-vocabulario.md](docs/metodo/derivacion-de-vocabulario.md).
+- Tolerancia de `vocabulario-nivel` (R3, umbral 2): hasta 2 palabras distintas fuera del vocabulario se reportan como advertencia y el item se aprueba; con 3 o mas se rechaza. Evidencia en [docs/metodo/calibracion-umbrales.md](docs/metodo/calibracion-umbrales.md) y decision en [ADR-0025](docs/adr/0025-r3-en-dos-bandas.md).
 - Coeficientes de legibilidad, rango de legibilidad del nivel 6 (70 a 120), minimo de palabras para evaluar la legibilidad (20) y maximo de palabras del enunciado (30): justificados en [docs/metodo/calibracion-nivel-6.md](docs/metodo/calibracion-nivel-6.md).
 
 - Umbrales de `longitud-opciones` (0.35), `homogeneidad-opciones` (0.75), `exclusividad-opciones` (0.55) e `independencia-banco` (0.5), y umbral (0.5) y `minimoItems` (20) de la verificacion de banco: fijados con el barrido de umbrales de la evaluacion, en [docs/metodo/calibracion-umbrales.md](docs/metodo/calibracion-umbrales.md).
@@ -213,7 +214,7 @@ El verificador rechaza ids ausentes, desconocidos, duplicados o faltantes, param
 ### Umbrales que el verificador no acota
 
 - `regla-no-bloqueante`: una regla con severidad advertencia se evalua pero no puede rechazar items. El catalogo por defecto produce este aviso para `homogeneidad-opciones`, que es advertencia por ser heuristica.
-- `umbral-permisivo`: el umbral de `vocabulario-nivel` es mayor que 0 o el de `redaccion-positiva` es mayor que 2, los valores que fija la definicion de cada regla.
+- `umbral-permisivo`: el umbral de `vocabulario-nivel` es mayor que 0 (hasta ese numero de palabras fuera del vocabulario solo advierte) o el de `redaccion-positiva` es mayor que 2, los valores que fija la definicion de cada regla.
 
 Para `longitud-enunciado` (`maxPalabrasEnunciado` de cada nivel) y para el limite inferior de `legibilidad-nivel` (`rangoLegibilidad.min`) no existe una cota que se pueda derivar de la definicion de la regla, y el servicio no impone ninguna. Un valor extremo, como un maximo de 100000 palabras, deja la regla sin efecto sin generar aviso. Estos valores son calibracion del autor del catalogo y quedan visibles en la seccion `niveles` de `GET /reglas`.
 
@@ -258,7 +259,7 @@ El catalogo por defecto ya no tiene valores `PENDIENTE`. Queda crear el servicio
 ## Limitaciones conocidas
 
 - `legibilidad-nivel` mide solo el enunciado. Es una decision de alcance, no una omision: sobre opciones de tres o cuatro palabras la formula da valores inestables. Por la misma razon no se evalua en enunciados de menos de `minimoPalabras` palabras (20 en el catalogo por defecto): los enunciados cortos no se controlan en legibilidad.
-- `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera. El vocabulario del nivel 6 se derivo de 44 items aprobados: es corto y rechazara palabras apropiadas para el nivel que no aparecen en el banco.
+- `vocabulario-nivel` compara formas exactas, sin lematizar: el vocabulario del nivel debe incluir cada forma flexionada que se admita. Una palabra escrita sin su tilde es otra forma y queda fuera. El vocabulario del nivel 6 se derivo de 44 items aprobados: es corto y dejara fuera palabras apropiadas para el nivel que no aparecen en el banco. Por eso R3 tiene dos bandas ([ADR-0025](docs/adr/0025-r3-en-dos-bandas.md)): hasta 2 palabras distintas fuera del vocabulario (umbral del catalogo) se reportan como advertencia, con todas las palabras en el mensaje, y el item se aprueba; con mas de 2 es bloqueante. Una flexion ausente cuenta como palabra fuera y la tolerancia la absorbe solo hasta ese limite.
 - `redaccion-positiva` distingue la concordancia negativa ("no hago nada", una sola negacion) de la doble negacion por clausula, y cuenta como doble un enunciado negado junto a una opcion negada. No detecta prefijos negativos ("imposible", "desconocer"), la litote ("no dejo de") ni la negacion con "sin".
 - `homogeneidad-opciones` es heuristica: clasifica cada opcion por su palabra inicial (determinante, preposicion, pronombre, gerundio, infinitivo u otra), saltando los pronombres atonos antepuestos y separando los unidos a gerundio o infinitivo. "Otra" agrupa verbos conjugados, sustantivos y adjetivos, que sin analisis morfologico no se distinguen. Lo, la, los y las al inicio se leen como pronombres, aunque puedan ser articulos. Por eso su severidad es advertencia.
 - `independencia-banco` detecta duplicacion lexica, no tematica. Compara las palabras de los enunciados, asi que dos items pueden describir la misma situacion con vocabulario distinto y pasar la regla. En el banco aprobado hay escenarios repetidos que R8 no marca porque su redaccion difiere; la repeticion tematica debe revisarse por otros medios. Ademas, su resultado dentro de un lote depende del orden de los items.
@@ -333,6 +334,7 @@ Las decisiones de implementacion no llevan cita academica. Cada una tiene un reg
 - [ADR-0022](docs/adr/0022-metodo-de-evaluacion.md) Evaluacion del nucleo por conjunto y barrido por reevaluacion
 - [ADR-0023](docs/adr/0023-minimo-de-palabras-en-legibilidad.md) Minimo de palabras para evaluar la legibilidad
 - [ADR-0024](docs/adr/0024-documentacion-openapi.md) Documentacion OpenAPI y Swagger UI en el mismo servicio
+- [ADR-0025](docs/adr/0025-r3-en-dos-bandas.md) R3 en dos bandas: tolerancia de palabras fuera del vocabulario
 
 ## Dependencias
 

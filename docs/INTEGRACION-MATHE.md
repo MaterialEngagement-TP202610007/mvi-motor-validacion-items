@@ -34,7 +34,7 @@ MVI **no** genera preguntas, **no** clasifica estudiantes, **no** guarda nada y 
 |---|---|
 | R1 `longitud-enunciado` | Enunciado de 30 palabras como maximo |
 | R2 `legibilidad-nivel` | Fernandez Huerta entre 70 y 120 (solo enunciados de 20 palabras o mas) |
-| R3 `vocabulario-nivel` | Ninguna palabra de contenido fuera del vocabulario del nivel 6 |
+| R3 `vocabulario-nivel` | Hasta 2 palabras distintas fuera del vocabulario del nivel 6 solo advierten; con mas de 2 el item se rechaza |
 | R4 `redaccion-positiva` | Sin doble negacion por clausula (una negacion es advertencia) |
 | R5 `longitud-opciones` | 4 opciones de longitud parecida (desviacion maxima 0,35) |
 | R6 `homogeneidad-opciones` | Opciones que empiezan con la misma clase de palabra (advertencia) |
@@ -159,7 +159,7 @@ Si se conecta MVI sin tocar el prompt, la tasa de aprobacion sera muy baja:
 |---|---|---|---|
 | R9 | Un marcador exacto de su estilo en cada opcion ("escuchar", "imagenes", "maqueta") | Prohibe "ver", "escuchar", "tocar", "leer", "dibujar" | Rechazo masivo |
 | R1 | Enunciado de 30 palabras como maximo | Escenarios narrativos "imagina que..." (los generados por IA del banco aprobado tienen de 36 a 78 palabras) | Rechazo masivo |
-| R3 | Ninguna palabra fuera de las 1149 del nivel 6 | Vocabulario libre, 15 temas variados | Rechazo frecuente |
+| R3 | Hasta 2 palabras fuera de las 1149 del nivel 6 solo advierten (catalogo 0.3.0) | Vocabulario libre, 15 temas variados | Rechazo si hay 3 o mas; las advertencias se muestran al docente |
 | Nivel | 6to de primaria y 1ro de secundaria | "primaria y secundaria" en general | Poblacion desalineada |
 
 La prohibicion del prompt busca que el estudiante no adivine el estilo de cada opcion. R9 busca que el estilo sea verificable en el texto. La salida recomendada es hibrida: seguir prohibiendo los verbos genericos ("ver", "tocar", "hacer", que no son marcadores) y exigir marcadores concretos del catalogo, leidos de `GET /reglas`. Ademas, limitar el enunciado a 30 palabras, pedir opciones de longitud parecida que empiecen igual, evitar negaciones y fijar el publico en 6to y 1ro. Es una decision de investigacion: debe tomarla el responsable del instrumento.
@@ -190,7 +190,7 @@ En el frontend: insignia de MVI en la lista de pendientes, panel de violaciones 
 
 | Riesgo | Mitigacion |
 |---|---|
-| Tasa de aprobacion baja por R3 y R9 | Prompt alineado, bucle de feedback, modo `advisory` al inicio, ampliar el vocabulario con preguntas aprobadas en el piloto |
+| Tasa de aprobacion baja por R3 y R9 | Prompt alineado, bucle de feedback, modo `advisory` al inicio, tolerancia de 2 palabras en R3 (ADR-0025), ampliar el vocabulario con preguntas aprobadas en el piloto |
 | Colegios atrapados en el banco de respaldo | Medir cuantas preguntas aprobadas por estilo tiene cada colegio antes de pasar a `gate` |
 | Mas llamadas a Gemini por los reintentos | Validar antes de la imagen y limitar los intentos |
 | Arranque en frio de Render | `GET /salud` al inicio de cada lote, o plan pagado durante el piloto |

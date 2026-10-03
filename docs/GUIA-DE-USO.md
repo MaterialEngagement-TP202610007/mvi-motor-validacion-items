@@ -14,7 +14,7 @@ Nueve reglas de construccion de items y una comprobacion propia del instrumento.
 | --- | --- | --- |
 | `longitud-enunciado` (R1) | El enunciado no pasa del maximo de palabras del nivel (30 en el nivel 6). | Haladyna, Downing y Rodriguez (2002), pautas 13 y 16; Moreno, Martinez y Muniz (2015), directriz 5 |
 | `legibilidad-nivel` (R2) | El enunciado es facil de leer para el grado: indice de Fernandez Huerta entre 70 y 120. No se mide en enunciados de menos de 20 palabras. | Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1; formula de Fernandez Huerta (1959) |
-| `vocabulario-nivel` (R3) | Todas las palabras con contenido del enunciado y de las opciones estan en el vocabulario del nivel. | Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1 |
+| `vocabulario-nivel` (R3) | Todas las palabras con contenido del enunciado y de las opciones estan en el vocabulario del nivel. Hasta 2 palabras fuera de el solo advierten; con mas de 2 el item se rechaza. | Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1 |
 | `redaccion-positiva` (R4) | No hay doble negacion (bloquea); una negacion simple solo se advierte. | Haladyna et al. (2002), pautas 17 y 27; Moreno et al. (2015), directrices 5 y 8 |
 | `longitud-opciones` (R5) | Ninguna opcion es mucho mas larga o mas corta que las demas, y hay 4 opciones. | Haladyna et al. (2002), pauta 24; Moreno et al. (2015), directriz 9, cuestiones 9.6 y 9.8 |
 | `homogeneidad-opciones` (R6) | Las opciones empiezan con la misma estructura gramatical (por ejemplo, todas con gerundio). Solo advierte. | Haladyna et al. (2002), pauta 23; Moreno et al. (2015), directriz 9, cuestion 9.4 |
@@ -28,7 +28,7 @@ Todas bloquean salvo R6, que es heuristica y solo advierte. Un item se rechaza s
 ## Que no revisa
 
 - Repeticion tematica: R8 compara palabras, no ideas. Dos items con la misma situacion y otra redaccion pasan.
-- Formas de palabras no vistas: R3 compara formas exactas, sin lematizar. El vocabulario del nivel 6 se derivo de 44 items aprobados y rechazara palabras apropiadas que no aparecian en ellos ("clara", "complejo", "haciendo").
+- Formas de palabras no vistas: R3 compara formas exactas, sin lematizar. El vocabulario del nivel 6 se derivo de 44 items aprobados y dejara fuera palabras apropiadas que no aparecian en ellos ("clara", "complejo", "haciendo"). Hasta 2 de esas palabras distintas se reportan como advertencia y el item se aprueba; con 3 o mas se rechaza ([ADR-0025](adr/0025-r3-en-dos-bandas.md)).
 - Legibilidad de enunciados cortos (menos de 20 palabras) y de las opciones: la formula es inestable en textos breves.
 - Negaciones implicitas: prefijos ("imposible", "desconocer"), la litote ("no dejo de") y "sin".
 - La gramatica fina: R6 clasifica solo la palabra inicial de cada opcion y no distingue verbos conjugados de sustantivos.
@@ -144,7 +144,7 @@ Como leerla:
 - `g-002` se rechaza porque su enunciado es casi identico al de `g-001`, que va antes en el mismo lote. De dos casi iguales se rechaza el segundo, asi que el orden de los items importa.
 - El campo `modelo` no forma parte del contrato. No es un error: se ignora y se informa en `avisos`, para que el backend pueda enviar metadatos de su generador.
 
-Si el item de ejemplo usara "voz clara" en lugar de "voz alta", se rechazaria con `vocabulario-nivel: 1 palabra(s) fuera del vocabulario del nivel 6: "clara"`.
+Si el item de ejemplo usara "voz clara" en lugar de "voz alta", se aprobaria con una advertencia: `vocabulario-nivel: 1 palabra(s) fuera del vocabulario del nivel 6 (tolerancia 2): "clara"`. Solo se rechazaria si hubiera 3 o mas palabras fuera del vocabulario.
 
 ### GET /reglas
 
@@ -258,17 +258,17 @@ Todo lo que se puede ajustar esta en el catalogo, un JSON en `catalogos/vak-prim
 
 - `marcadores`: palabras propias de V, A y K que usa R9.
 - `opcionesPorItem`: 4.
-- `niveles`: por cada nivel, el maximo de palabras del enunciado (R1), el rango de legibilidad (R2) y el vocabulario permitido (R3).
+- `niveles`: por cada nivel, el maximo de palabras del enunciado (R1), el rango de legibilidad (R2) y el vocabulario permitido (R3). El umbral de R3 es la tolerancia: hasta ese numero de palabras fuera del vocabulario solo advierte (hoy 2).
 - `reglas`: umbral, severidad, fuente y parametros de cada regla (coeficientes de legibilidad, listas de negacion, listas gramaticales, medida de similitud).
 - `banco`: umbral y `minimoItems` de la verificacion de banco.
 
-Cada valor esta justificado en [docs/metodo/](metodo/): marcadores, vocabulario, nivel 6 y umbrales de R5 a R8.
+Cada valor esta justificado en [docs/metodo/](metodo/): marcadores, vocabulario, nivel 6, tolerancia de R3 y umbrales de R5 a R8.
 
 Para cambiar el catalogo:
 
 1. Edita una copia.
 2. Verificala con `POST /catalogo/verificar`, que detecta errores de estructura, umbrales fuera de rango o que nunca podrian disparar, marcadores repetidos entre dimensiones y niveles incompletos, entre otros. Un campo desconocido en el catalogo es un error, porque casi siempre es una errata.
-3. Pruebala sin redesplegar: `POST /validar` y `POST /banco/verificar` aceptan un campo `catalogo` con un catalogo completo, que se verifica y se usa solo en esa peticion. Por ejemplo, con el cuerpo de `validar.json` mas un catalogo igual al activo pero con el umbral de `independencia-banco` en 0.9, `g-002` pasa a aprobarse y la respuesta lleva `"versionCatalogo": "0.2.0-prueba-r8"`. Sin servidor: `npm run probar -- items.json --catalogo ruta/al/catalogo.json`.
+3. Pruebala sin redesplegar: `POST /validar` y `POST /banco/verificar` aceptan un campo `catalogo` con un catalogo completo, que se verifica y se usa solo en esa peticion. Por ejemplo, con el cuerpo de `validar.json` mas un catalogo igual al activo pero con el umbral de `independencia-banco` en 0.9, `g-002` pasa a aprobarse y la respuesta lleva `"versionCatalogo": "0.3.0-prueba-r8"`. Sin servidor: `npm run probar -- items.json --catalogo ruta/al/catalogo.json`.
 4. Cuando el catalogo este decidido, cambia `version`, que aparece en todas las respuestas, y commitealo. El servicio lo carga al arrancar y no arranca si es invalido.
 
 ## Evaluar el motor

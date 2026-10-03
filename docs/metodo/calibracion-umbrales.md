@@ -1,4 +1,4 @@
-# Calibracion de los umbrales de R5 a R8 y de la verificacion de banco
+# Calibracion de los umbrales de R3 y de R5 a R8 y de la verificacion de banco
 
 Los seis umbrales que el catalogo dejo en `PENDIENTE` hasta la evaluacion (fase F8) se fijaron con el barrido de umbrales sobre el conjunto etiquetado: 44 items aprobados como positivos y 100 negativos construidos, 60 generados y 40 editados a mano, cada uno con una sola regla rota. Metodo de la evaluacion en [ADR-0022](../adr/0022-metodo-de-evaluacion.md).
 
@@ -53,6 +53,22 @@ Se toma el borde inferior del tramo que detecta el sesgo sin producir ruido.
 ## Verificacion de banco: minimoItems 20
 
 Por debajo de 20 items, la proporcion posicional de una dimension oscila demasiado para distinguir sesgo de azar. Es una decision de diseno, no derivada de la literatura.
+
+## R3: tolerancia de 2 palabras fuera del vocabulario
+
+A diferencia de R5 a R8, el umbral de R3 no se fijo con el barrido sobre los negativos construidos, sino con un lote independiente de 9 items generados por el backend de MathE (Gemini, 2026-10-02), que no intervinieron en la derivacion del vocabulario. El catalogo 0.2.0 (umbral 0) los rechazo a todos solo por R3 (uno tambien por R2). Se repitio `npm run probar -- items.json --catalogo <copia con R3 umbral N> --todas`:
+
+| Umbral de R3 (N) | Items aprobados |
+|---|---|
+| 0 | 0/9 |
+| 1 | 0/9 |
+| 2 | 2/9 |
+| 3 | 3/9 |
+| 4 | 3/9 |
+
+Las palabras recurrentes fuera del vocabulario eran flexiones de formas listadas (clara y claras frente a claro, color frente a colores, grupales frente a grupal, organiza frente a organizar) y palabras comunes ausentes de las 1149 formas derivadas de 44 items (muy, dibujar, alumno, deber).
+
+Criterio: N = 2 es el primer valor que aprueba items; N = 1 no tiene efecto en este lote y N = 3 y 4 no suman mas que una aprobacion mas, con mas vocabulario sin revisar. Con N > 0, de 1 a N palabras se reportan como advertencia (el item se aprueba) y por encima de N la regla es bloqueante ([ADR-0025](../adr/0025-r3-en-dos-bandas.md)). Limitaciones: 9 items de un solo generador, y el recall de R3 sobre los negativos construidos baja porque los que tienen N palabras o menos fuera del vocabulario ya no se rechazan. El valor debe revisarse con un lote mayor.
 
 ## Alcance
 

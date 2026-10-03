@@ -2,7 +2,7 @@ import { esAlfabetico } from "../texto.js";
 import { conjuntoNormalizado, type Regla } from "./comun.js";
 
 // La comparacion es por forma exacta, sin lematizar: cada forma flexionada que se
-// admita debe figurar en el vocabulario del nivel. Dos bandas (ADR-0026): de 1 a
+// admita debe figurar en el vocabulario del nivel. Dos bandas (ADR-0025): de 1 a
 // `umbral` palabras fuera del vocabulario se advierte (se listan todas, el item no se
 // rechaza) y por encima del umbral rige la severidad del catalogo. Con umbral 0 toda
 // palabra fuera del vocabulario es bloqueante.
