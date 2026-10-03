@@ -29,6 +29,11 @@ describe("disparaParaMetricas", () => {
     assert.equal(disparaParaMetricas("redaccion-positiva", medicion(true, "bloqueante")), true);
   });
 
+  it("en vocabulario-nivel solo cuenta el disparo bloqueante: la banda de tolerancia es advertencia", () => {
+    assert.equal(disparaParaMetricas("vocabulario-nivel", medicion(true, "advertencia")), false);
+    assert.equal(disparaParaMetricas("vocabulario-nivel", medicion(true, "bloqueante")), true);
+  });
+
   it("en las demas reglas cuenta cualquier disparo, tambien el de advertencia", () => {
     assert.equal(disparaParaMetricas("homogeneidad-opciones", medicion(true, "advertencia")), true);
     assert.equal(disparaParaMetricas("exclusividad-opciones", medicion(false, "bloqueante")), false);

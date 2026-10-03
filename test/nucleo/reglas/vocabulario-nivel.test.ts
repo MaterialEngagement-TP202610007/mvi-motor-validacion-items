@@ -29,10 +29,35 @@ describe("vocabulario-nivel", () => {
     assert.match(medicion.mensaje, /"tema", "nuevo", "experimento"/);
   });
 
-  it("respeta el umbral del catalogo", () => {
+  it("dentro de la banda de tolerancia reporta advertencia con las palabras y la tolerancia", () => {
+    const vocabulario = vocabularioCompleto.filter((p) => p !== "nuevo" && p !== "tema");
+    const medicion = medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(vocabulario, 2) });
+    assert.deepEqual(
+      [medicion.dispara, medicion.valorMedido, medicion.umbral, medicion.severidad],
+      [true, 2, 2, "advertencia"],
+    );
+    assert.match(medicion.mensaje, /2 palabra\(s\) fuera del vocabulario del nivel 6 \(tolerancia 2\): "tema", "nuevo"/);
+  });
+
+  it("el limite de la banda sigue siendo advertencia y un exceso es bloqueante", () => {
+    const sin = (...palabras: string[]) => vocabularioCompleto.filter((p) => !palabras.includes(p));
+    const enLimite = medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(sin("nuevo"), 1) });
+    assert.deepEqual([enLimite.dispara, enLimite.severidad], [true, "advertencia"]);
+    const excedido = medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(sin("nuevo", "tema"), 1) });
+    assert.deepEqual([excedido.dispara, excedido.valorMedido, excedido.severidad], [true, 2, "bloqueante"]);
+    assert.match(excedido.mensaje, /2 palabra\(s\) fuera del vocabulario del nivel 6 \(tolerancia 1\): "tema", "nuevo"/);
+  });
+
+  it("con umbral 0 cualquier palabra fuera del vocabulario es bloqueante y el mensaje no cambia", () => {
     const vocabulario = vocabularioCompleto.filter((p) => p !== "nuevo");
-    assert.equal(medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(vocabulario, 1) }).dispara, false);
-    assert.equal(medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(vocabulario, 0) }).dispara, true);
+    const medicion = medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(vocabulario, 0) });
+    assert.deepEqual([medicion.dispara, medicion.severidad], [true, "bloqueante"]);
+    assert.equal(medicion.mensaje, '1 palabra(s) fuera del vocabulario del nivel 6: "nuevo"');
+  });
+
+  it("sin palabras fuera del vocabulario no dispara aunque haya tolerancia", () => {
+    const medicion = medir(vocabularioNivel, itemBase(), { catalogo: conVocabulario(vocabularioCompleto, 2) });
+    assert.deepEqual([medicion.dispara, medicion.valorMedido, medicion.umbral], [false, 0, 2]);
   });
 
   it("ignora palabras funcionales y numeros", () => {

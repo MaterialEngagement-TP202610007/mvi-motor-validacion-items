@@ -591,7 +591,7 @@ function configurarVocabulario(
       entrada,
       umbral,
       0,
-      `la regla exige que toda palabra de contenido este en el vocabulario y se admitiran ${umbral} fuera de el`,
+      `hasta ${umbral} palabras fuera del vocabulario se reportan como advertencia y no rechazan el item`,
       analisis,
     );
   }

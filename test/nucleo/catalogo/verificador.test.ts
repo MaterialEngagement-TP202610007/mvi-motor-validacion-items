@@ -423,7 +423,7 @@ describe("verificarCatalogo: reglas neutralizables", () => {
     const c = base();
     regla(c, "vocabulario-nivel").umbral = 3;
     const hallazgo = esperarUnico(c, "umbral-permisivo", "reglas[2].umbral", "advertencia");
-    assert.match(hallazgo.detalle, /se admitiran 3 fuera de el/);
+    assert.match(hallazgo.detalle, /hasta 3 palabras fuera del vocabulario se reportan como advertencia y no rechazan el item/);
   });
 
   it("advierte un umbral de redaccion positiva mayor que 2", () => {

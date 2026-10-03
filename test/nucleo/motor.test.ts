@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { medirLote, validarLote } from "../../src/nucleo/motor.js";
 import { IDS_COMPROBACION, type Item } from "../../src/nucleo/tipos.js";
-import { catalogoPrueba, conTextos, itemBase } from "../apoyo/reglas.js";
+import { catalogoPrueba, conTextos, itemBase, reglaCruda } from "../apoyo/reglas.js";
 
 const vocabulario = [
   "como", "prefieres", "aprender", "un", "tema", "nuevo", "ver", "imagenes", "del", "mirar", "video",
@@ -63,6 +63,36 @@ describe("validarLote", () => {
       },
     ]);
     assert.equal(resultado?.aprobado, false);
+  });
+
+  it("aprueba un item con palabras fuera del vocabulario dentro de la tolerancia de R3 y las lista", () => {
+    const conTolerancia = catalogoPrueba((c) => {
+      c.niveles[0].vocabulario = vocabulario;
+      reglaCruda(c, "vocabulario-nivel").umbral = 2;
+    });
+    const items = [
+      itemBase({ id: "dentro", enunciado: "¿Como prefieres aprender un tema nuevo y raro?" }),
+      itemBase({ id: "fuera", enunciado: "¿Como prefieres aprender un tema nuevo raro y extrano?" }),
+      itemBase({ id: "sobre", enunciado: "¿Como prefieres aprender un tema nuevo raro extrano y lejano?" }),
+    ];
+    // Un lote por item: R8 compara cada item con los anteriores del lote.
+    const lotes = items.map((item) => validarLote({ items: [item] }, conTolerancia));
+    assert.ok(lotes.every((lote) => lote.ok));
+    const [dentro, limite, sobre] = lotes.map((lote) => (lote.ok ? lote.valor.resultados[0] : undefined));
+    assert.deepEqual(dentro?.violaciones, [
+      {
+        reglaId: "vocabulario-nivel",
+        mensaje: '1 palabra(s) fuera del vocabulario del nivel 6 (tolerancia 2): "raro"',
+        valorMedido: 1,
+        umbral: 2,
+        severidad: "advertencia",
+      },
+    ]);
+    assert.deepEqual([dentro?.aprobado, limite?.aprobado, sobre?.aprobado], [true, true, false]);
+    assert.equal(sobre?.violaciones[0]?.severidad, "bloqueante");
+    const resumen = validarLote({ items: [items[0]!] }, conTolerancia);
+    assert.ok(resumen.ok);
+    assert.deepEqual(resumen.valor.resumen.porRegla["vocabulario-nivel"], { bloqueantes: 0, advertencias: 1 });
   });
 
   it("no rechaza un item por advertencias", () => {
