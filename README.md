@@ -241,6 +241,7 @@ npm run latencia -- --url https://<servicio> --token <token>
 
 - Build: `npm ci --include=dev && npm run build`. `--include=dev` asegura que se instale `typescript` aunque el build corra con `NODE_ENV=production`.
 - Arranque: `node dist/src/main.js`, sin `npm` de por medio, para que SIGTERM llegue al proceso y el apagado ordenado deje terminar las peticiones en curso (plazo de 10 segundos).
+- Rama desplegada: `release` (`branch` en `render.yaml`). `master` integra el trabajo y no se despliega; para desplegar se lleva `master` a `release` (avance rapido) y se empuja `release`, igual que en el backend de MathE.
 - Comprobacion de salud: `/salud`.
 - Version de Node: la de `.node-version`.
 - `MVI_TOKEN` lo genera Render (`generateValue`); se consulta en el panel del servicio y se copia a la aplicacion que consume el motor. Ningun secreto vive en el repositorio.
