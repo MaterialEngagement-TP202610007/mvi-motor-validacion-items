@@ -59,5 +59,8 @@ Decisions: conservative verb inference (only forms with unequivocal verbal endin
 - Not measured: R3 recall on constructed negatives (`datos/` unavailable, `npm run evaluar` not run). Possible overfitting to the 9-item batch.
 - Also changed: OpenAPI example in `src/http/rutas/especificacion.ts` (tolerance 5), GUIA-DE-USO example ("voz firme", verified with `probar`).
 
+- Native review: whole branch (23 files, 3038 lines) refused with `lens_context_budget_exceeded` (generated catalog data). Reviewed as two slices in temporary worktrees, consent granted for each: master..530dcb2 (R3 bands) approved with no findings (lineage review-fbaa9679dcfb06f3); 530dcb2..912738f (expansion script) approved with 3 non-blocking findings (lineage review-750f1c1c7a6df4d1). Catalog data commit `35ed966` not natively reviewable; covered by the test that the catalog vocabulary equals the expansion of the base. Docs commit `159e2f9` passive.
+- Follow-ups from review (non-blocking): R3-001 `bench/expandir-vocabulario.ts:17-18` a positional base path at index 0 is ignored when `--catalogo` is absent (confirmed: falls back to the default base); R3-002 `formatearLista` edge cases (empty list, word wider than the line); R3-003 `unirRaiz` `-cer/-cir` verbs get c->z (conoza) instead of the real zc alternation (conozca); harmless overgeneration.
+
 ## Next step
 Push / PR / merge to `master` is a user decision (delivery strategy `single-pr`; the branch holds about 12k generated vocabulary lines as data in `catalogos/vak-primaria.json`, authored code is small). Then restart MVI and the backend (1h catalog cache) and re-validate #29-#37 plus a new smoke generation.
