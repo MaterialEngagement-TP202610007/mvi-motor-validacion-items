@@ -78,12 +78,21 @@ describe("catalogo por defecto vak-primaria.json", () => {
   const ruta = rutaRepo("catalogos/vak-primaria.json");
   const crudo = JSON.parse(readFileSync(ruta, "utf8"));
 
-  it("carga sin errores y solo advierte que R6 no es bloqueante", () => {
+  it("carga sin errores y advierte la tolerancia de R3 y que R6 no es bloqueante", () => {
     const { advertencias } = cargarCatalogo(ruta);
     assert.deepEqual(
       advertencias.map((h) => [h.tipo, h.ruta, h.severidad]),
-      [["regla-no-bloqueante", "reglas[5].severidad", "advertencia"]],
+      [
+        ["regla-no-bloqueante", "reglas[5].severidad", "advertencia"],
+        ["umbral-permisivo", "reglas[2].umbral", "advertencia"],
+      ],
     );
+  });
+
+  it("fija la version 0.3.0 y tolera dos palabras fuera del vocabulario en R3 (ADR-0026)", () => {
+    const r3 = (crudo.reglas as Array<{ id: string; umbral: number; severidad: string }>).find((r) => r.id === "vocabulario-nivel");
+    assert.equal(crudo.version, "0.3.0");
+    assert.deepEqual([r3?.umbral, r3?.severidad], [2, "bloqueante"]);
   });
 
   it("no conserva ningun valor PENDIENTE", () => {

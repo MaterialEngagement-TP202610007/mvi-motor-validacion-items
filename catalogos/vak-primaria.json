@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "marcadores": {
     "V": [
       "carteles", "colores", "colorido", "cuadro", "diagrama", "diagramas", "diseño", "diseños",
@@ -206,7 +206,7 @@
     {
       "id": "vocabulario-nivel",
       "descripcion": "Toda palabra de contenido del enunciado y de las opciones pertenece al vocabulario permitido del nivel.",
-      "umbral": 0,
+      "umbral": 2,
       "severidad": "bloqueante",
       "fuente": "Haladyna et al. (2002), pauta 8; Moreno et al. (2015), directriz 1",
       "parametros": {
